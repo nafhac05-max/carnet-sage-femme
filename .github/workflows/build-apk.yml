@@ -22,15 +22,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Installer le SDK Android
-        uses: android-actions/setup-android@v3
-
-      - name: Installer les composants SDK
-        run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
-
       - name: Installer Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -39,13 +30,13 @@ jobs:
       - name: Construire l'APK (debug)
         run: |
           set +e
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          gradle assembleDebug --no-daemon 2>&1 | tee build.log
           code=${PIPESTATUS[0]}
           if [ $code -ne 0 ]; then
             {
               echo "### Echec de la construction"
               echo '```'
-              grep -n -i -m 40 -E "error:|e: |FAILURE|What went wrong|Could not|Caused by|> A problem" build.log | head -60
+              grep -n -i -m 40 -E "error:|e: |FAILURE|What went wrong|Could not|Caused by|Duplicate class" build.log | head -60
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
             exit $code
