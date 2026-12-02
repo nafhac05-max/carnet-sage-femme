@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Carnet de stage</string>
+    <string name="widget_title">CARNET · SAGE-FEMME</string>
+    <string name="widget_empty">Aucune grossesse enregistrée</string>
+    <string name="widget_desc">Âge gestationnel et DPA, depuis votre carnet</string>
+    <string name="widget_cu_desc">Chronomètre des contractions</string>
+    <string name="widget_tasks_desc">Les tâches du carnet</string>
+</resources>

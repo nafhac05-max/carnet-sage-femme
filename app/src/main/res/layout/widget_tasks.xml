@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/t_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_bg">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="À FAIRE"
+        android:textSize="9sp"
+        android:letterSpacing="0.18"
+        android:textStyle="bold"
+        android:textColor="#B08D9C" />
+
+    <TextView android:id="@+id/t0" style="@style/WidgetTaskRow" />
+    <TextView android:id="@+id/t1" style="@style/WidgetTaskRow" />
+    <TextView android:id="@+id/t2" style="@style/WidgetTaskRow" />
+    <TextView android:id="@+id/t3" style="@style/WidgetTaskRow" />
+
+    <TextView
+        android:id="@+id/t_more"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="＋ Ajouter · modifier"
+        android:textSize="10sp"
+        android:textColor="#D0488A" />
+</LinearLayout>

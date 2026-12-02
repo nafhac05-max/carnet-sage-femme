@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="22dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ÂGE GESTATIONNEL"
+        android:textSize="9sp"
+        android:letterSpacing="0.18"
+        android:textStyle="bold"
+        android:textColor="#B08D9C" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Date de référence"
+        android:textSize="18sp"
+        android:fontFamily="serif"
+        android:textColor="#3D2F37" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="Dernières règles (jj/mm/aaaa)"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.06"
+        android:textColor="#8F7683" />
+
+    <EditText
+        android:id="@+id/ag_ddr"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="date"
+        android:hint="12/04/2026"
+        android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="ou DPA connue (jj/mm/aaaa)"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.06"
+        android:textColor="#8F7683" />
+
+    <EditText
+        android:id="@+id/ag_dpa"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="date"
+        android:hint="18/01/2027"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/ag_preview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:padding="12dp"
+        android:background="@drawable/widget_bg"
+        android:text="—"
+        android:textSize="14sp"
+        android:textColor="#D0488A" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/ag_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Annuler"
+            android:textAllCaps="false"
+            android:background="@android:color/transparent"
+            android:textColor="#8F7683" />
+
+        <Button
+            android:id="@+id/ag_save"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:text="Enregistrer"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/widget_btn"
+            android:paddingLeft="22dp"
+            android:paddingRight="22dp" />
+    </LinearLayout>
+</LinearLayout>
