@@ -1,21 +1,24 @@
 package dz.sf.carnet;
 
 import android.app.Activity;
-import android.content.Context;
+import android.app.DatePickerDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-/** Petite fenêtre native : saisir la DDR ou la DPA, voir l'âge gestationnel, sans ouvrir le carnet. */
+/**
+ * Petite fenêtre flottante ouverte depuis le widget :
+ * calendrier au toucher, boutons − / +, aucun clavier nécessaire.
+ */
 public class AgConfigActivity extends Activity {
 
     private EditText ddr, dpa;
@@ -29,6 +32,8 @@ public class AgConfigActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_ag);
+        setFinishOnTouchOutside(true);
+
         ddr = findViewById(R.id.ag_ddr);
         dpa = findViewById(R.id.ag_dpa);
         preview = findViewById(R.id.ag_preview);
@@ -44,15 +49,40 @@ public class AgConfigActivity extends Activity {
         };
         ddr.addTextChangedListener(w);
         dpa.addTextChangedListener(w);
-        refresh(true);
 
+        ddr.setOnClickListener(v -> pickDate(ddr));
+        dpa.setOnClickListener(v -> pickDate(dpa));
+
+        findViewById(R.id.ag_minus).setOnClickListener(v -> nudge(-1));
+        findViewById(R.id.ag_plus).setOnClickListener(v -> nudge(1));
         findViewById(R.id.ag_cancel).setOnClickListener(v -> finish());
         findViewById(R.id.ag_save).setOnClickListener(v -> save());
+
+        refresh(true);
+    }
+
+    private void pickDate(final EditText target) {
+        Calendar c = Calendar.getInstance();
+        Date d = parse(target.getText().toString());
+        if (d != null) c.setTime(d);
+        new DatePickerDialog(this, (view, y, m, day) -> {
+            Calendar cc = Calendar.getInstance();
+            cc.set(y, m, day, 0, 0, 0);
+            cc.set(Calendar.MILLISECOND, 0);
+            target.setText(F.format(cc.getTime()));
+            refresh(target == ddr);
+        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private void nudge(int days) {
+        Date d = parse(dpa.getText().toString());
+        if (d == null) return;
+        dpa.setText(F.format(new Date(d.getTime() + days * 86400000L)));
     }
 
     private Date parse(String s) {
         if (s == null) return null;
-        s = s.replace('-', '/').trim();
+        s = s.replace('-', '/').replace('.', '/').trim();
         try { return F.parse(s); } catch (Exception e) { return null; }
     }
 
@@ -73,14 +103,14 @@ public class AgConfigActivity extends Activity {
     }
 
     private void save() {
-        String s = dpa.getText().toString();
-        Date d = parse(s);
-        if (d == null) { preview.setText("Date invalide — utilisez jj/mm/aaaa"); return; }
+        Date d = parse(dpa.getText().toString());
+        if (d == null) { Toast.makeText(this, "Choisissez une date", Toast.LENGTH_SHORT).show(); return; }
         SharedPreferences sp = getSharedPreferences("carnet", MODE_PRIVATE);
         sp.edit().putLong("dpa", d.getTime())
                  .putLong("datesAt", System.currentTimeMillis())
                  .putBoolean("saved", true).apply();
         CarnetWidgetProvider.updateAll(this);
+        Toast.makeText(this, "Widget mis à jour", Toast.LENGTH_SHORT).show();
         finish();
     }
 }
