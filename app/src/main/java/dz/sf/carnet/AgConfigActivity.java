@@ -58,7 +58,8 @@ public class AgConfigActivity extends Activity {
         findViewById(R.id.ag_cancel).setOnClickListener(v -> finish());
         findViewById(R.id.ag_save).setOnClickListener(v -> save());
 
-        refresh(true);
+        // affiche l'AG des l'ouverture, meme si seule la DPA est connue
+        refresh(ddr.getText().toString().trim().length() > 0);
     }
 
     private void pickDate(final EditText target) {
@@ -89,7 +90,7 @@ public class AgConfigActivity extends Activity {
     private void refresh(boolean fromDdr) {
         if (lock) return;
         Date d = parse(fromDdr ? ddr.getText().toString() : dpa.getText().toString());
-        if (d == null) { preview.setText("—"); return; }
+        if (d == null) { preview.setText("— · choisissez une date"); return; }
         long dpaMs = fromDdr ? d.getTime() + 287L * 86400000L : d.getTime();
         long days = Math.round((dpaMs - System.currentTimeMillis()) / 86400000.0);
         int total = 287 - (int) days;
