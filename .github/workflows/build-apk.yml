@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Récupérer le dépôt
+      - name: Recuperer le depot
         uses: actions/checkout@v4
 
       - name: Installer Java 17
@@ -22,13 +22,34 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Installer le SDK Android
+        uses: android-actions/setup-android@v3
+
+      - name: Installer les composants SDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+
       - name: Installer Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Construire l'APK (debug, installable)
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Construire l'APK (debug)
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ $code -ne 0 ]; then
+            {
+              echo "### Echec de la construction"
+              echo '```'
+              grep -n -i -m 40 -E "error:|e: |FAILURE|What went wrong|Could not|Caused by|> A problem" build.log | head -60
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit $code
+          fi
 
       - name: Publier l'APK en artefact
         uses: actions/upload-artifact@v4
@@ -37,12 +58,12 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: Joindre l'APK à la release (si tag)
+      - name: Joindre l'APK a la release (si tag)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: app/build/outputs/apk/debug/*.apk
           name: Carnet de stage ${{ github.ref_name }}
           body: |
-            APK du Carnet de stage — sage-femme.
-            Télécharger le fichier .apk ci-dessous, puis l'installer sur le téléphone.
+            APK du Carnet de stage - sage-femme.
+            Telecharger le fichier .apk ci-dessous, puis l'installer sur le telephone.
