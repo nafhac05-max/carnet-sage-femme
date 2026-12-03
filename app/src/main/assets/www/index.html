@@ -2556,81 +2556,161 @@ const LAB=[
 function labNum(k){const v=D.data['lab.'+k];if(v===undefined||v==='')return null;const n=parseFloat(v);return isNaN(n)?null:n}
 function labSel(k){return D.data['lab.'+k]||''}
 
+function labTerme(){
+ try{
+  const r=(typeof agCompute==='function')?agCompute():null;
+  if(!r||r.sa==null||r.sa<0)return {tri:0,sa:null,label:'terme non renseigné'};
+  const sa=r.sa;
+  return {tri: sa<14?1:(sa<28?2:3), sa:sa, label:sa+' SA'};
+ }catch(e){return {tri:0,sa:null,label:'terme non renseigné'}}
+}
+function labRef(f,T){
+ let lo=f.lo, hi=f.hi;
+ if(f.k==='hb'){lo=(T.tri===2)?10.5:11; hi=(T.tri===2)?14:15}
+ if(f.k==='pal'){hi=(T.tri>=2)?250:150}
+ if(f.k==='tsh'){hi=(T.tri===1)?2.5:3.0}
+ if(f.k==='fib'){lo=4;hi=6}
+ return {lo:lo,hi:hi};
+}
+
 function renderBilans(){
+ const T=labTerme();
  let h=band('','Analyse des bilans','Valeurs de grossesse, seuils d’alerte et conduite à tenir');
- h+='<p class="obj">Saisissez ce que vous avez sous les yeux ; le carnet compare aux valeurs usuelles de la grossesse et signale ce qui doit être vérifié. Ce n’est pas un diagnostic : c’est une aide pour ne rien laisser passer.</p>';
+ h+='<p class="obj">Saisissez les résultats : le carnet compare à des valeurs ajustées au terme, croise avec la tension artérielle, et signale ce qui doit être vérifié. Ce n’est pas un diagnostic — c’est un filet pour ne rien laisser passer.</p>';
+
+ h+='<section class="sect"><h2><span class="num">00</span><span style="flex:1">Contexte de l’interprétation</span></h2>'
+  +'<div class="fg">'
+  +'<div class="ff"><label>Terme (depuis AG &amp; DPA)</label><input value="'+esc(T.label)+'" disabled></div>'
+  +'<div class="ff"><label>TA systolique (mmHg)</label><input type="number" data-k="lab.ctx.sys" placeholder="120"></div>'
+  +'<div class="ff"><label>TA diastolique (mmHg)</label><input type="number" data-k="lab.ctx.dia" placeholder="70"></div>'
+  +'<div class="ff"><label>Température (°C)</label><input type="number" step="0.1" data-k="lab.ctx.temp" placeholder="36.8"></div>'
+  +'</div>'
+  +'<p class="hint">Le terme se met à jour automatiquement dès qu’une référence est enregistrée dans « AG &amp; DPA » ; il ajuste l’hémoglobine, les phosphatases alcalines et la TSH.</p></section>';
+
  h+='<div id="labout"></div>';
+ h+='<div id="labtable"></div>';
+
  LAB.forEach(function(pan){
-  h+='<section class="sect"><h2><span class="num">'+pan.n+'</span><span style="flex:1">'+pan.t+'</span></h2><div class="fg">';
+  h+='<section class="sect"><h2><span class="num">'+pan.n+'</span><span style="flex:1">'+pan.t+'</span><span class="labcount" id="lc-'+pan.id+'"></span></h2><div class="fg">';
   pan.f.forEach(function(f){
    const key='lab.'+pan.id+'.'+f.k;
    if(f.t==='s'){
     h+='<div class="ff"><label>'+esc(f.l)+'</label><select data-k="'+key+'"><option value="">—</option>'+f.o.map(function(o){return '<option>'+esc(o)+'</option>'}).join('')+'</select></div>';
    }else{
-    const ref=(f.lo!=null?f.lo+' – '+f.hi:'');
-    h+='<div class="ff"><label>'+esc(f.l)+(f.u?' ('+f.u+')':'')+'<span class="ref">'+ref+'</span></label><input type="number" step="0.01" data-k="'+key+'"></div>';
+    const rf=labRef(f,T);
+    h+='<div class="ff"><label>'+esc(f.l)+(f.u?' ('+f.u+')':'')+'<span class="ref">'+rf.lo+' – '+rf.hi+'</span></label><input type="number" step="0.01" data-k="'+key+'"></div>';
    }
   });
   h+='</div></section>';
  });
- h+='<p class="hint">Seuils indicatifs pour la grossesse ; ils varient selon les laboratoires et le terme. Confronter au protocole du service.</p>';
- h+='<div style="display:flex;gap:8px;margin-top:14px" class="noprint"><button class="btn" onclick="window.print()">Imprimer</button><button class="btn gh" data-clearlab="1">Effacer les valeurs</button></div>';
+ h+='<p class="hint">Seuils usuels de la grossesse ; ils varient selon le laboratoire. Confronter au protocole du service et au dossier.</p>';
+ h+='<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap" class="noprint"><button class="btn" onclick="window.print()">Imprimer</button><button class="btn gh" data-copy="1">Copier le résumé</button><button class="btn gh" data-clearlab="1">Effacer les valeurs</button></div>';
  $('#view').innerHTML=h;
  hydrate($('#view'));
  interpretLab();
 }
 
+let LABLAST='';
 function interpretLab(){
  const host=$('#labout'); if(!host)return;
+ const T=labTerme();
+ const sys=labNum('ctx.sys'), dia=labNum('ctx.dia'), temp=labNum('ctx.temp');
+ const hta=(sys!=null&&sys>=140)||(dia!=null&&dia>=90);
+ const htaSev=(sys!=null&&sys>=160)||(dia!=null&&dia>=110);
+ const fiA=labNum('martial.fer');
  const out=[];
- const add=function(lv,t,d,c){out.push({lv:lv,t:t,d:d,c:c})};
- const hb=labNum('nfs.hb'), plt=labNum('nfs.plt'), gb=labNum('nfs.gb'), vgm=labNum('nfs.vgm');
- const fer=labNum('martial.fer'), b12=labNum('martial.b12');
- const crea=labNum('renal.crea'), prot=labNum('renal.prot');
- const asat=labNum('hep.asat'), alat=labNum('hep.alat'), bili=labNum('hep.bili');
- const gaj=labNum('gly.gaj'), g2h=labNum('gly.g2h');
- const tsh=labNum('thy.tsh'), fib=labNum('coag.fib');
- const leu=labSel('urine.leu'), nit=labSel('urine.nit'), protb=labSel('urine.protb');
+ const add=function(lv,g,t,d,c){out.push({lv:lv,g:g,t:t,d:d,c:c})};
 
- if(hb!==null&&hb<10.5)add(hb<9?'bad':'warn','Anémie','Hémoglobine '+hb+' g/dL. En dessous de 10,5 g/dL on parle d’anémie de la grossesse.','Fer, folates, recherche de saignement ; contrôle après 4 semaines.');
- else if(hb!==null&&hb<11)add('warn','Anémie limite','Hémoglobine '+hb+' g/dL, juste sous le seuil usuel de 11 g/dL.','Vérifier le fer et l’alimentation ; recontrôler.');
- if(fer!==null&&fer<30)add('warn','Carence martiale','Ferritine '+fer+' µg/L : réserves basses, fréquent en grossesse.','Supplémentation en fer et réévaluation.');
- if(hb!==null&&vgm!==null&&vgm<80&&hb<11)add('warn','Anémie microcytaire','VGM '+vgm+' fL avec Hb basse : profil carence martiale ou thalassémie.','Fer, électrophorèse de l’hémoglobine si doute.');
- if(plt!==null&&plt<150)add(plt<100?'bad':'warn','Thrombopénie','Plaquettes '+plt+' ×10⁹/L.','Contrôle sur tube citraté ; avis médical si < 100 ou si HTA associée.');
- if(gb!==null&&gb>16)add('warn','Leucocytose','Leucocytes '+gb+' ×10⁹/L.','Chercher une infection : fièvre, ECBU, RCF, contexte.');
- if(crea!==null&&crea>75)add(crea>90?'bad':'warn','Fonction rénale à surveiller','Créatinine '+crea+' µmol/L (usuel 45–75 en grossesse).','Créatinine de contrôle, protéinurie, tension artérielle.');
- if(prot!==null&&prot>0.3)add('bad','Protéinurie significative','Protéinurie '+prot+' g/24 h.','À confronter à la TA : évoquer une pré-éclampsie et aviser.');
- if((asat!==null&&asat>80)||(alat!==null&&alat>80))add('bad','Cytolyse hépatique','Transaminases élevées.','Bilan hépatique complet, plaquettes, bilirubine ; avis médical.');
- if(plt!==null&&plt<100&&((asat!==null&&asat>80)||(alat!==null&&alat>80)))add('bad','Tableau à évoquer : HELLP','Thrombopénie avec cytolyse : à prendre au sérieux.','Avis obstétrical immédiat, hospitalisation.');
- if(bili!==null&&bili>17)add('warn','Cholestase biologique','Bilirubine '+bili+' µmol/L.','Chercher un prurit ; acides biliaires si disponible.');
- if(gaj!==null&&gaj>=0.92)add(gaj>=1.26?'bad':'warn','Glycémie à jeun élevée',gaj+' g/L (seuil 0,92).','Hyperglycémie provoquée, avis diabétologie, suivi rapproché.');
- if(g2h!==null&&g2h>=1.53)add('warn','Intolérance au glucose','Post-charge 2 h : '+g2h+' g/L (seuil 1,53).','Diététique, autosurveillance, avis.');
- if(tsh!==null&&tsh>3)add('warn','TSH élevée','TSH '+tsh+' mUI/L.','Contrôle avec T4 libre ; avis endocrinologie.');
- if(tsh!==null&&tsh<0.1)add('warn','TSH basse','TSH '+tsh+' mUI/L.','T4 libre, avis ; éliminer une hyperthyroïdie.');
- if(fib!==null&&fib<4)add('warn','Fibrinogène bas','Fibrinogène '+fib+' g/L (4–6 attendu en grossesse).','À retenir en cas d’hémorragie du post-partum.');
- if(leu||nit){
-  if(nit==='Positifs'||leu==='> 10⁵/mL'||leu==='10⁴–10⁵/mL')add('bad','Infection urinaire probable','ECBU : '+[leu&&('leucocytes '+leu),nit&&('nitrites '+nit)].filter(Boolean).join(' · '),'Antibiogramme puis traitement ; ECBU de contrôle.');
+ const hb=labNum('nfs.hb'), plt=labNum('nfs.plt'), gb=labNum('nfs.gb'), vgm=labNum('nfs.vgm');
+ const hbLo=(T.tri===2)?10.5:11;
+ if(hb!=null&&hb<hbLo)add(hb<9?'bad':'warn','Hématologie','Anémie',hb+' g/dL (seuil '+hbLo+' pour ce terme).','Fer, folates, recherche de saignement ; contrôle après 4 semaines.');
+ else if(hb!=null&&hb<11)add('warn','Hématologie','Anémie limite',hb+' g/dL, juste sous le seuil usuel.','Vérifier le fer et l’alimentation ; recontrôler.');
+ if(fiA!=null&&fiA<30)add('warn','Hématologie','Carence martiale','Ferritine '+fiA+' µg/L : réserves basses, très fréquent en grossesse.','Supplémentation en fer, réévaluation à 4–6 semaines.');
+ if(vgm!=null&&vgm<80&&hb!=null&&hb<11)add('warn','Hématologie','Anémie microcytaire','VGM '+vgm+' fL avec Hb basse.','Fer, électrophorèse de l’hémoglobine si doute.');
+ if(plt!=null&&plt<150)add(plt<100?'bad':'warn','Hématologie','Thrombopénie','Plaquettes '+plt+' ×10⁹/L.','Contrôle sur tube citraté ; avis si < 100.');
+ if(gb!=null&&gb>16)add((temp!=null&&temp>=38)?'bad':'warn','Infectieux','Leucocytose','Leucocytes '+gb+' ×10⁹/L'+(temp!=null&&temp>=38?', avec température '+temp+' °C':'.'),'Chercher un foyer : ECBU, RCF, examen clinique.');
+
+ const crea=labNum('renal.crea'), prot=labNum('renal.prot');
+ if(crea!=null&&crea>75)add(crea>90?'bad':'warn','Rénal','Fonction rénale à surveiller','Créatinine '+crea+' µmol/L (45–75 en grossesse).','Créatinine de contrôle, protéinurie, TA.');
+ if(prot!=null&&prot>0.3&&hta)add('bad','Pré-éclampsie','Protéinurie avec HTA','Protéinurie '+prot+' g/24 h et TA '+(sys||'?')+'/'+(dia||'?')+'.','Prise en charge de pré-éclampsie : avis immédiat, hospitalisation à discuter.');
+ else if(prot!=null&&prot>0.3)add('bad','Rénal','Protéinurie significative','Protéinurie '+prot+' g/24 h.','Quantifier, mesurer la TA, avis médical.');
+
+ const asat=labNum('hep.asat'), alat=labNum('hep.alat'), bili=labNum('hep.bili'), pal=labNum('hep.pal');
+ if((asat!=null&&asat>80)||(alat!=null&&alat>80))add('bad','Hépatique','Cytolyse hépatique','ASAT '+(asat==null?'—':asat)+' / ALAT '+(alat==null?'—':alat)+' UI/L.','Bilan complet, plaquettes, bilirubine ; avis.');
+ if(plt!=null&&plt<100&&((asat!=null&&asat>80)||(alat!=null&&alat>80)))add('bad','Pré-éclampsie','Tableau évoquant un HELLP','Thrombopénie + cytolyse.','Avis obstétrical immédiat.');
+ if(bili!=null&&bili>17)add('warn','Hépatique','Cholestase biologique','Bilirubine '+bili+' µmol/L.','Chercher un prurit ; acides biliaires si disponible.');
+ const palHi=(T.tri>=2)?250:150;
+ if(pal!=null&&pal>palHi)add('info','Hépatique','Phosphatases alcalines élevées','PAL '+pal+' UI/L (seuil '+palHi+' à ce terme).','Souvent physiologique au 3e trimestre ; à croiser avec GGT et prurit.');
+
+ const gaj=labNum('gly.gaj'), g2h=labNum('gly.g2h'), a1c=labNum('gly.hba1c');
+ if(gaj!=null&&gaj>=0.92)add(gaj>=1.26?'bad':'warn','Métabolique','Glycémie à jeun élevée',gaj+' g/L (seuil 0,92).','HGPO, avis diabétologie, suivi rapproché.');
+ if(g2h!=null&&g2h>=1.53)add('warn','Métabolique','Intolérance au glucose','Post-charge 2 h : '+g2h+' g/L (seuil 1,53).','Diététique, autosurveillance, avis.');
+ if(a1c!=null&&a1c>=5.7)add('info','Métabolique','HbA1c au-dessus de l’objectif','HbA1c '+a1c+' %.','Rechercher un diabète méconnu.');
+
+ const tsh=labNum('thy.tsh'), tshHi=(T.tri===1)?2.5:3.0;
+ if(tsh!=null&&tsh>tshHi)add('warn','Thyroïde','TSH élevée','TSH '+tsh+' mUI/L (seuil '+tshHi+' à ce terme).','T4 libre, avis ; traiter une hypothyroïdie.');
+ if(tsh!=null&&tsh<0.1)add('warn','Thyroïde','TSH basse','TSH '+tsh+' mUI/L.','T4 libre, avis.');
+
+ const fib=labNum('coag.fib'), tp=labNum('coag.tp');
+ if(fib!=null&&fib<4)add('warn','Coagulation','Fibrinogène bas','Fibrinogène '+fib+' g/L (4–6 attendu).','À retenir en cas d’hémorragie du post-partum.');
+ if(tp!=null&&tp<70)add('bad','Coagulation','TP abaissé','TP '+tp+' %.','Bilan de coagulation, avis.');
+
+ const leu=labSel('urine.leu'), nit=labSel('urine.nit'), protb=labSel('urine.protb');
+ if(nit==='Positifs'||leu==='> 10⁵/mL'||leu==='10⁴–10⁵/mL'){
+  add('bad','Infectieux','Infection urinaire probable',[leu&&('leucocytes '+leu),nit&&('nitrites '+nit)].filter(Boolean).join(' · ')+'.','Antibiogramme puis traitement ; ECBU de contrôle.');
  }
- if(protb==='++'||protb==='+++')add('bad','Protéinurie à la bandelette','Bandelette '+protb+'.','Quantifier sur 24 h ; mesurer la TA ; avis.');
- else if(protb==='+'||protb==='Traces')add('info','Protéinurie faible','Bandelette '+protb+'.','Contrôle ; à interpréter avec la TA.');
- if(labSel('immuno.rai')==='Positive')add('bad','Immunisation rhésus','RAI positive.','Suivi rapproché, avis obstétrical, anticorps identifiés.');
- if(labSel('immuno.rh')==='Négatif')add('info','Rhésus négatif','Patiente Rh négatif.','Prévention anti-D selon le protocole.');
- if(labSel('sero.toxo')==='Négative')add('info','Toxoplasmose non immunisée','Sérologie négative.','Prévention : cuisson, lavage, éviter le contact avec les litières ; sérologie mensuelle.');
- if(labSel('sero.rub')==='Négative')add('info','Rubéole non immunisée','Sérologie négative.','Éviter le contage ; vaccination après l’accouchement.');
- if(labSel('sero.syph')==='Positive')add('bad','Syphilis positive','Sérologie positive.','Traitement et suivi ; dépistage du partenaire.');
- if(labSel('sero.vih')==='Positive')add('bad','VIH positif','Sérologie positive.','Prise en charge spécialisée, prévention de la transmission.');
- if(labSel('sero.vhb')==='Portage')add('bad','Portage hépatite B','Antigène HBs positif.','Charge virale, avis, sérovaccination du nouveau-né.');
+ if(protb==='++'||protb==='+++')add('bad','Rénal','Protéinurie à la bandelette','Bandelette '+protb+'.','Quantifier sur 24 h ; mesurer la TA.');
+ else if(protb==='+'||protb==='Traces')add('info','Rénal','Protéinurie faible','Bandelette '+protb+'.','Contrôle ; à interpréter avec la TA.');
+
+ if(labSel('immuno.rai')==='Positive')add('bad','Immuno-hématologie','Immunisation','RAI positive.','Anticorps à identifier, suivi rapproché.');
+ if(labSel('immuno.rh')==='Négatif')add('info','Immuno-hématologie','Rhésus négatif','Patiente Rh négatif.','Prévention anti-D selon protocole.');
+
+ if(labSel('sero.toxo')==='Négative')add('info','Infectieux','Toxoplasmose non immunisée','Sérologie négative.','Prévention alimentaire ; sérologie mensuelle.');
+ if(labSel('sero.rub')==='Négative')add('info','Infectieux','Rubéole non immunisée','Sérologie négative.','Éviter le contage ; vaccination après l’accouchement.');
+ if(labSel('sero.syph')==='Positive')add('bad','Infectieux','Syphilis positive','Sérologie positive.','Traitement, dépistage du partenaire.');
+ if(labSel('sero.vih')==='Positive')add('bad','Infectieux','VIH positif','Sérologie positive.','Prise en charge spécialisée, prévention de la transmission.');
+ if(labSel('sero.vhb')==='Portage')add('bad','Infectieux','Portage hépatite B','Ag HBs positif.','Charge virale, avis, sérovaccination du nouveau-né.');
+
+ if(htaSev)add('bad','Pré-éclampsie','HTA sévère','TA '+(sys||'?')+'/'+(dia||'?')+' mmHg.','Avis immédiat, ne pas laisser seule.');
+ else if(hta)add('warn','Pré-éclampsie','HTA','TA '+(sys||'?')+'/'+(dia||'?')+' mmHg.','Confirmer au repos, protéinurie, signes neurologiques.');
 
  const order={bad:0,warn:1,info:2};
  out.sort(function(a,b){return order[a.lv]-order[b.lv]});
- if(!out.length){
-  host.innerHTML='<div class="labok">Aucune anomalie détectée sur les valeurs saisies. Continuer la surveillance habituelle.</div>';
-  return;
+
+ // ---- relevé de toutes les valeurs ----
+ let rows='';
+ LAB.forEach(function(pan){
+  pan.f.forEach(function(f){
+   const val=D.data['lab.'+pan.id+'.'+f.k];
+   if(val===undefined||val==='')return;
+   let st='',stc='',ref='—';
+   if(f.t!=='s'){
+    const rf=labRef(f,T); ref=rf.lo+' – '+rf.hi;
+    const n=parseFloat(val);
+    if(!isNaN(n)){ if(n<rf.lo){st='Bas';stc='bad'} else if(n>rf.hi){st='Haut';stc='warn'} else {st='Normal';stc='ok'} }
+   }else{ st='—'; }
+   rows+='<tr><td class="rl">'+esc(f.l)+'</td><td>'+esc(String(val))+(f.u?' '+esc(f.u):'')+'</td><td>'+ref+'</td><td>'+(st?('<span class="st '+stc+'">'+st+'</span>'):'')+'</td></tr>';
+  });
+ });
+ const tbl=$('#labtable');
+ if(tbl){
+  if(rows)tbl.innerHTML='<section class="sect"><h2><span class="num">—</span><span style="flex:1">Relevé des valeurs saisies</span></h2><div class="tw"><table class="gt"><thead><tr><th>Examen</th><th>Valeur</th><th>Référence</th><th>Lecture</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+  else tbl.innerHTML='';
  }
- host.innerHTML='<div class="pcl" style="margin:6px 0 4px">'+out.length+' point(s) à vérifier</div><div class="labres">'+
+
+ if(!out.length){
+  host.innerHTML='<div class="labok">'+(rows?'Aucune anomalie sur les valeurs saisies.':'Aucune valeur saisie pour l’instant — commencez par le bilan dont vous disposez.')+'</div>';
+  LABLAST='';return;
+ }
+ const groups={};out.forEach(function(o){(groups[o.g]=groups[o.g]||[]).push(o)});
+ const gname=Object.keys(groups);
+ host.innerHTML='<div class="pcl" style="margin:6px 0 4px">'+out.length+' point(s) à vérifier · '+gname.length+' domaine(s)</div><div class="labres">'+
   out.map(function(o){
-   return '<div class="r '+o.lv+'"><div class="h"><span class="tag">'+(o.lv==='bad'?'À évaluer':o.lv==='warn'?'À surveiller':'Repère')+'</span>'+esc(o.t)+'</div><p>'+esc(o.d)+'</p><p class="c">→ '+esc(o.c)+'</p></div>';
+   return '<div class="r '+o.lv+'"><div class="h"><span class="tag">'+(o.lv==='bad'?'À évaluer':o.lv==='warn'?'À surveiller':'Repère')+'</span><span class="dom">'+esc(o.g)+'</span> · '+esc(o.t)+'</div><p>'+esc(o.d)+'</p><p class="c">→ '+esc(o.c)+'</p></div>';
   }).join('')+'</div>';
+
+ LABLAST='SYNTHÈSE DES BILANS\n'+(T.sa!=null?('Terme : '+T.sa+' SA\n'):'')+
+  (hta?('TA : '+(sys||'?')+'/'+(dia||'?')+' mmHg\n'):'')+'\n'+out.map(function(o){return '['+o.lv.toUpperCase()+'] '+o.t+' — '+o.d+'\n  → '+o.c}).join('\n');
 }
 
 /* ============================================================
@@ -3165,6 +3245,7 @@ document.addEventListener('click',e=>{
  const dtk=e.target.closest('[data-deltask]');if(dtk){const i3=+dtk.getAttribute('data-deltask');const back=D.tasks.splice(i3,1)[0];persist();renderTaches();toast('Tâche supprimée','Annuler',function(){D.tasks.splice(i3,0,back);persist();renderTaches()});return}
  const ct=e.target.closest('[data-cleartasks]');if(ct){const bak=D.tasks.slice();D.tasks=D.tasks.filter(function(t){return !t.done});persist();renderTaches();toast('Tâches faites retirées','Annuler',function(){D.tasks=bak;persist();renderTaches()});return}
  const ta2=e.target.closest('#tk-add');if(ta2){addTask();return}
+ const lcp=e.target.closest('[data-copy]');if(lcp){const txt=LABLAST||'Aucune anomalie à résumer.';try{navigator.clipboard.writeText(txt).then(function(){toast('Résumé copié')},function(){toast('Copie impossible')})}catch(e){toast('Copie impossible')}return}
  const clr=e.target.closest('[data-clearlab]');if(clr){Object.keys(D.data).forEach(function(k3){if(k3.indexOf('lab.')===0)delete D.data[k3]});persist();renderBilans();toast('Valeurs effacées');return}
  const cl=e.target.closest('[data-cal]');if(cl){const k=cl.getAttribute('data-cal');if(cl.checked)D.cal[k]=1;else delete D.cal[k];persist();renderCal();return}
  const cg=e.target.closest('[data-comp]');if(cg){const p2=cg.getAttribute('data-comp').split(':');D.comp[p2[0]]=parseInt(p2[1],10);persist();renderComp();return}
