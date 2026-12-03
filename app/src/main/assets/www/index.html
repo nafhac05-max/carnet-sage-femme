@@ -2740,7 +2740,7 @@ const MEDS=[
  {id:'ind',n:'02',t:'Déclenchement du travail',ref:'p. 173–175',rows:[
   {d:'Ocytocine',b:'Syntocinon',p:'5 UI dans 250 mL G5 % · début 2,5 mUI/min = 1,5 mL/h ≈ 5 gouttes/min · paliers de 20 min · plafond 20 mUI/min (jamais > 32)',go:['fiche','04']},
   {d:'Misoprostol (PGE1)',b:'Cytotec',p:'25 µg toutes les 2 h ou 50 µg toutes les 4 h · maximum 200 µg/24 h · attendre 4 h avant l’ocytocine',go:['fiche','04']},
-  {d:'Dinoprostone (PGE2)',b:'Propess / gel',p:'gel ou dispositif vaginal, laissé 12–24 h (dose non précisée dans le protocole)',go:['fiche','04']},
+  {d:'Dinoprostone (PGE2)',b:'Propess',p:'gel ou dispositif vaginal, laissé 12–24 h (dose non précisée dans le protocole)',go:['fiche','04']},
   {d:'Ballonnet / Foley',b:'—',p:'retiré après 12–24 h',go:['fiche','04']}]},
 
  {id:'hpp',n:'03',t:'Hémorragie du post-partum',ref:'p. 213–215',rows:[
@@ -2758,7 +2758,7 @@ const MEDS=[
   {d:'Céfazoline (alternative)',b:'—',p:'2 g puis 1 g toutes les 8 h'},
   {d:'Vancomycine',b:'—',p:'1 g toutes les 12 h'},
   {d:'Érythromycine',b:'—',p:'900 mg IV'},
-  {d:'Amoxicilline + Gentamicine',b:'—',p:'100 mg/kg/j d’amoxicilline en 3 doses + 5 mg/kg/j de gentamicine (listériose), puis amoxicilline orale 4 semaines'}]},
+  {d:'Amoxicilline + Gentamicine',b:'Clamoxyl',p:'100 mg/kg/j d’amoxicilline en 3 doses + 5 mg/kg/j de gentamicine (listériose), puis amoxicilline orale 4 semaines'}]},
 
  {id:'syph',n:'05',t:'Syphilis',ref:'p. 106',rows:[
   {d:'Benzathine pénicilline',b:'Extencilline',p:'2,4 MU en dose unique (syphilis primaire)'},
@@ -2777,15 +2777,14 @@ function renderMeds(){
  h+='<p class="obj">Les doses telles qu’elles figurent dans le protocole, avec la page source. Un repère pour vérifier une prescription — jamais un substitut à la prescription écrite ni au protocole du service.</p>';
  h+='<div class="medbar noprint"><input id="medq" placeholder="Chercher un médicament, une classe, une dose…"><button class="btn gh" data-copymed="1">Copier</button><button class="btn" onclick="window.print()">Imprimer</button></div>';
  MEDS.forEach(function(g){
-  h+='<section class="sect"><h2><span class="num">'+g.n+'</span><span style="flex:1">'+esc(g.t)+'</span><span class="hint" style="margin:0;text-transform:none;letter-spacing:0">'+esc(g.ref)+'</span></h2>';
-  h+='<div class="tw"><table class="gt"><thead><tr><th>Médicament</th><th>Posologie</th><th style="width:52px"></th></tr></thead><tbody>';
+  h+='<section class="sect"><h2><span class="num">'+g.n+'</span><span style="flex:1">'+esc(g.t)+'</span></h2>';
+  h+='<div class="tw"><table class="gt"><thead><tr><th>Médicament</th><th>Noms commerciaux</th><th>Posologie</th><th style="width:52px"></th></tr></thead><tbody>';
   g.rows.forEach(function(r){
    const txt=(r.d+' '+(r.b||'')+' '+r.p).toLowerCase();
-   h+='<tr class="medrow" data-s="'+esc(txt)+'"><td class="rl"><span class="medname">'+esc(r.d)+'</span>'+(r.b&&r.b!=='—'?'<span class="medtag">'+esc(r.b)+'</span>':'')+'</td><td style="padding:8px 10px;font-size:12.8px;line-height:1.5">'+esc(r.p)+'</td><td style="text-align:right;padding:6px">'+(r.go?'<button class="btn sm gh" data-go="'+r.go[0]+'" data-id="'+r.go[1]+'" title="Ouvrir">↗</button>':'')+'</td></tr>';
+   h+='<tr class="medrow" data-s="'+esc(txt)+'"><td class="rl"><span class="medname">'+esc(r.d)+'</span></td><td style="padding:8px 10px;font-size:12.2px;color:var(--muted)">'+(r.b&&r.b!=='—'?esc(r.b):'—')+'</td><td style="padding:8px 10px;font-size:12.8px;line-height:1.5">'+esc(r.p)+'</td><td style="text-align:right;padding:6px">'+(r.go?'<button class="btn sm gh" data-go="'+r.go[0]+'" data-id="'+r.go[1]+'" title="Ouvrir">↗</button>':'')+'</td></tr>';
   });
   h+='</tbody></table></div></section>';
  });
- h+='<p class="hint">Source : Protocole et procédures de prise en charge de la grossesse, de l’accouchement et de la période post-natale — Ministère de la Santé.</p>';
  $('#view').innerHTML=h;
 }
 
