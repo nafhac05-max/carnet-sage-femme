@@ -429,6 +429,21 @@ table.gt td{transition:background .12s}
 .task.done span{color:var(--muted);text-decoration:line-through}
 .task .txt{border:0;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}
 .task .txt:hover{background:var(--soft);color:var(--deep)}
+/* ---------- bilans ---------- */
+.ff label .ref{float:right;font-size:9.5px;font-weight:600;letter-spacing:.3px;text-transform:none;color:var(--muted);opacity:.85}
+.labres{display:grid;gap:10px;margin:6px 0 22px}
+.labres .r{border-radius:14px;padding:12px 14px;border:1px solid var(--border);background:var(--surface);display:grid;gap:4px}
+.labres .r.bad{background:#fdeef1;border-color:#efc2cc}
+.labres .r.warn{background:#fdf6ec;border-color:#eed3ae}
+.labres .r.info{background:var(--surface2);border-color:var(--border)}
+.labres .r .h{display:flex;gap:8px;align-items:baseline;font-weight:700;font-size:13.5px}
+.labres .r .h .tag{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.06)}
+.labres .r.bad .h .tag{background:#c0455e;color:#fff}
+.labres .r.warn .h .tag{background:#c9772f;color:#fff}
+.labres .r.info .h .tag{background:#b08d9c;color:#fff}
+.labres .r p{margin:0;font-size:12.8px;line-height:1.5;color:var(--text)}
+.labres .r .c{font-size:12px;color:var(--muted)}
+.labok{padding:12px 14px;border-radius:14px;background:#eef7f0;border:1px solid #cfe3d4;color:#3d6b4a;font-size:13px}
 @media print{
   @page{size:A4;margin:13mm 12mm 19mm}
   .side,.top,.toast,.kb,.done-row,.noprint{display:none!important}
@@ -475,6 +490,7 @@ table.gt td{transition:background .12s}
     <button class="nv" data-go="cal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18M8 16h3M14 16h3"/></svg>Calendrier prénatal</button>
     <button class="nv" data-go="sheet"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg>Feuille de surveillance</button>
     <button class="nv" data-go="ag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>AG &amp; DPA</button>
+    <button class="nv" data-go="bilans"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6v6l4 8a3 3 0 0 1-3 4H8a3 3 0 0 1-3-4l4-8V3z"/><path d="M7 15h10"/></svg>Analyse des bilans</button>
     <button class="nv" data-go="perf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v4l-1 2v10a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V9L8 7z"/><path d="M10 13h4"/></svg>Calcul de perfusion</button>
     <button class="nv" data-go="parto"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4M4 20h16"/><path d="M7 16c3 0 4-4 7-4s3-4 6-4"/></svg>Partogramme</button>
     <div class="nlab">Mon stage</div>
@@ -522,25 +538,70 @@ const CF=[
 {id:'01',t:'Consultation prénatale initiale',s:'Prénatal · Consultation',
  o:'Conduire un premier entretien complet, repérer les facteurs de risque, poser le bilan du premier trimestre et vérifier que la patiente a compris ce qui lui est proposé.',b:[
  {k:'note',h:'01 · Motif de la consultation et demande de la patiente',rows:3},
- {k:'checks',h:'02 · Antécédents',g:[
-  {l:'Médicaux',o:['HTA','Épilepsie','Cardiopathie','Drépanocytose','Diabète','Asthme','Dysthyroïdie','IST']},
-  {l:'Chirurgicaux',o:['Césarienne','Kyste ovarien','Appendicectomie','Myomectomie','Traumatisme du bassin','Autre']}]},
- {k:'note',h:'Antécédents gynécologiques / familiaux',rows:2,
-  hint:'Âge des premières règles · durée des cycles · contraception antérieure · infections · fausses couches · chirurgie cervicale. Diabète · HTA · jumeaux · malformations · pathologie thromboembolique · hémoglobinopathie.'},
- {k:'table',h:'03 · Antécédents obstétricaux',cols:['GEST.','ANNÉE','TERME',"MODE D'ACCOUCHEMENT","POIDS DE L'ENFANT",'SUITES / OBSERVATIONS'],rows:['G1','G2','G3'],
-  hint:'Noter la parité par : accouchement par voie basse · césarienne · instrumental · mort fœtale in utero · interruption · GEU.'},
- {k:'fields',h:'04 · Examen général',f:[
+
+ {k:'checks',h:'02 · Antécédents familiaux',g:[
+  {l:'',o:['HTA','Diabète','Cardiopathie','Consanguinité','Jumeaux','Malformations','Phlébite / embolie','Hémoglobinopathie']}]},
+ {k:'note',h:'Autres antécédents familiaux',rows:1},
+
+ {k:'checks',h:'03 · Antécédents médicaux',g:[
+  {l:'',o:['HTA','Diabète','Cardiopathie','Épilepsie','Asthme','Dysthyroïdie','Drépanocytose','Thrombose','IST']},
+  {l:'Type de diabète',o:['Type 1','Type 2','Diabète gestationnel antérieur']}]},
+ {k:'note',h:'Traitements en cours et allergies',rows:2},
+
+ {k:'checks',h:'04 · Antécédents chirurgicaux',g:[
+  {l:'',o:['Appendicectomie','Cholécystectomie','Chirurgie périnéale','Césarienne','Myomectomie','Kyste ovarien','Chirurgie du bassin','Chirurgie du rachis']}]},
+ {k:'note',h:'Autres interventions',rows:1},
+
+ {k:'fields',h:'05 · Antécédents gynécologiques',f:[
+  {l:'Ménarche (ans)',t:'number'},{l:'Cycle menstruel',t:'select',o:['Régulier','Irrégulier']},
+  {l:'Durée du cycle (jours)',t:'number'},{l:'Contraception',t:'select',o:['Oui','Non']},
+  {l:'Type de contraception',t:'select',o:['DIU','Pilule','Implant','Autre']},
+  {l:'Durée (années)',t:'text'},{l:'Infections génitales',t:'text'},
+  {l:'Frottis',t:'select',o:['Normal','Anormal','Non fait']}]},
+
+ {k:'table',h:'06 · Antécédents obstétricaux',n:4,first:'input',
+  cols:['DATE','ISSUE','ENFANT VIVANT / DÉCÉDÉ','SEXE','POIDS (G)','ALLAITEMENT','OBSERVATIONS'],
+  opts:{1:['Accouchement','Avortement'],3:['M','F'],5:['Maternel','Mixte','Artificiel']},
+  hint:'Issue : accouchement ou avortement. Allaitement : maternel, mixte ou artificiel.'},
+
+ {k:'fields',h:'07 · Groupe sanguin, Rhésus et RAI',f:[
+  {l:'Groupe — mère',t:'select',o:['A','B','AB','O']},{l:'Rhésus — mère',t:'select',o:['Positif','Négatif']},
+  {l:'Groupe — père',t:'select',o:['A','B','AB','O']},{l:'Rhésus — père',t:'select',o:['Positif','Négatif']},
+  {l:'RAI (recherche d’anticorps irréguliers)',t:'select',o:['Négative','Positive','Non faite']}]},
+
+ {k:'table',h:'08 · Vaccination antitétanique (DT)',n:5,
+  cols:['INJECTION','DATE D’ADMINISTRATION'],rows:['1ère injection','2ème injection','3ème injection','4ème injection','5ème injection'],
+  hint:'Noter la date de chaque injection ; une vaccination incomplète se complète pendant la grossesse.'},
+
+ {k:'fields',h:'09 · Examen général',f:[
   {l:'Date',t:'date'},{l:'Heure',t:'time'},{l:'Terme (SA)',t:'text',ph:'ex. 32 SA + 4'},
   {l:'Gestité / Parité',t:'text',ph:'G2 P1'},{l:'Lieu / Service',t:'text'},{l:'Tension artérielle',t:'text',ph:'120/70'},
   {l:'Pouls',t:'text'},{l:'Température',t:'text'},{l:'Poids',t:'text'},
   {l:'Taille',t:'text'},{l:'IMC',t:'text'},{l:'Œdèmes, varices, signes fonctionnels',t:'text'},
   {l:'Bandelette urinaire (protéinurie, glycosurie)',t:'text'},{l:'Hauteur utérine',t:'text'},{l:'BCF / min',t:'text'},
   {l:'Présentation',t:'text'},{l:'Toucher vaginal (si indiqué)',t:'text'}]},
- {k:'checks',h:'05 · Bilan prescrit et examens expliqués à la patiente',g:[{l:'',o:['Groupe, RAI','Syphilis, VIH, VHB','NFS, plaquettes','ECBU','Glycémie','Échographie','Toxoplasmose, rubéole','Frottis']}]},
+
+ {k:'checks',h:'10 · Bilan prescrit et examens expliqués à la patiente',g:[
+  {l:'',o:['Groupe, RAI','Syphilis, VIH, VHB','NFS, plaquettes','ECBU','Glycémie à jeun','Test d’O’Sullivan','Échographie','Toxoplasmose, rubéole','Frottis','Sérologie hépatite C']}]},
+
+ {k:'fields',h:'11 · Pelvimétrie interne (toucher vaginal)',f:[
+  {l:'Promontoire sacré',t:'select',o:['Accessible','Inaccessible']},
+  {l:'Courbure sacrée',t:'select',o:['Normale','Aplatie']},
+  {l:'Épines sciatiques',t:'select',o:['Peu saillantes','Saillantes']},
+  {l:'Parois latérales',t:'select',o:['Parallèles','Convergentes']},
+  {l:'Arcade pubienne',t:'select',o:['Normale','Rétrécie']},
+  {l:'Coccyx',t:'select',o:['Mobile','Fixe']},
+  {l:'Conclusion du bassin',t:'select',o:['Bassin cliniquement favorable','Bassin suspect de rétrécissement']}],
+  hint:'Un seul élément défavorable suffit à classer le bassin « suspect » : le signaler et le faire vérifier.'},
+
+ {k:'fields',h:'12 · Pelvimétrie externe',f:[
+  {l:'Diamètre bi-épineux (cm)',t:'number'},{l:'Diamètre bi-cristal (cm)',t:'number'},
+  {l:'Diamètre bi-trochantérien (cm)',t:'number'},{l:'Diamètre de Baudelocque (cm)',t:'number'}],
+  hint:'Repères usuels : bi-épineux ≥ 24 · bi-cristal ≥ 26 · bi-trochantérien ≥ 30 · Baudelocque ≥ 18 cm. À confronter aux valeurs du service.'},
+
  {k:'note',h:'Conduite à tenir, conseils, date du prochain rendez-vous',rows:3},
  {k:'note',h:'Observations et points à revoir',rows:3},
  {k:'visa'}]},
-
 {id:'02',t:'Consultation de suivi et examen obstétrical',s:'Prénatal · Suivi',
  o:"Réaliser l'examen obstétrical complet d'une grossesse qui se déroule bien, en nommant chaque temps, et repérer les éléments qui feraient changer la conduite à tenir.",b:[
  {k:'table',h:'01 · Palpation abdominale — quatre temps',cols:['TEMPS','CE QUE JE CHERCHE','CONSTAT'],
@@ -559,6 +620,13 @@ const CF=[
   {l:'Prochain rendez-vous',t:'date'},{l:'Examens à prévoir',t:'text'}]},
  {k:'note',h:"Ce que j'ai expliqué à la patiente et ce qu'elle a retenu",rows:3},
  {k:'note',h:'Observations et points à revoir',rows:6},
+ {k:'score',h:'Score de Bishop',id:'bishop2',cols:[{l:'Score'}],
+  items:[{l:'Dilatation',o:['Fermé','1-2 cm','3-4 cm','5 cm']},
+   {l:'Effacement',o:['0-30 %','40-50 %','60-70 %','80 %']},
+   {l:'Consistance',o:['Ferme','Intermédiaire','Molle']},
+   {l:'Position du col',o:['Postérieur','Intermédiaire','Antérieur']},
+   {l:'Hauteur de la présentation',o:['-3','-2','-1 / 0','+1 / +2']}],
+  note:'Total sur 13. Un score élevé indique un col favorable ; le seuil retenu pour un déclenchement varie selon les équipes.'},
  {k:'visa'}]},
 
 {id:'03',t:'Observation en pré-travail',s:'Prénatal · Admission',
@@ -623,27 +691,45 @@ CF.push(
  {k:'visa'}]},
 
 {id:'05',t:'Accouchement et délivrance',s:'Natal · Accouchement',
- o:'Reconstituer le déroulement complet d’un accouchement, de l’admission à la première heure du post-partum, avec les heures, les gestes et l’état du nouveau-né.',b:[
- {k:'fields',h:'01 · Déroulement du travail',f:[
-  {l:'Date',t:'date'},{l:"Heure d'admission",t:'time'},{l:'Terme (SA)',t:'text'},{l:'Gestité / parité',t:'text'},
-  {l:'Salle',t:'text'},{l:'Début du travail',t:'time'},{l:'Rupture spontanée / artificielle',t:'select',o:['—','Spontanée','Artificielle']},
-  {l:'Heure de la rupture',t:'time'},{l:'Aspect du liquide',t:'text'},{l:'Analgésie (type, heure)',t:'text'},
-  {l:'Ocytocine (dose, durée)',t:'text'},{l:'Dilatation complète à',t:'time'},{l:'Durée totale du travail',t:'text'}]},
- {k:'table',h:'02 · Expulsion',cols:['ÉLÉMENT','CONSTAT','OBSERVATIONS'],
-  rows:['Heure de naissance','Présentation, variété','Efforts de poussée : durée','Périnée : intact, épisiotomie, déchirure','Sutures (type, nombre, fil)','Manœuvres ou aide (siège, dystocie)','Accompagnement : position, présence du père']},
- {k:'fields',h:'03 · Délivrance',f:[
-  {l:'Heure de la délivrance',t:'time'},{l:'Dirigée / physiologique',t:'select',o:['—','Dirigée','Physiologique']},
-  {l:'Complète (oui / non)',t:'select',o:['—','Oui','Non']},{l:'Administration préventive',t:'text'},
-  {l:'Aspect du placenta',t:'text'},{l:'Saignement estimé (mL)',t:'text'},
-  {l:'Révision utérine (oui / non)',t:'select',o:['—','Oui','Non']},{l:'État du périnée après',t:'text'}]},
- {k:'fields',h:'04 · Nouveau-né et première heure',f:[
-  {l:'Sexe',t:'select',o:['—','Féminin','Masculin']},{l:'Poids (g)',t:'text'},{l:'Taille (cm)',t:'text'},
-  {l:'Périmètre crânien (cm)',t:'text'},{l:'Apgar 1 / 5 / 10 min',t:'text',ph:'8 / 9 / 10'},
-  {l:'Réanimation (aspiration, O2, autre)',t:'text'},{l:'Peau à peau (heure, durée)',t:'text'},
-  {l:'Première mise au sein',t:'text'},{l:'État de la mère à la première heure',t:'text'}]},
- {k:'note',h:'Observations et points à revoir',rows:4},
- {k:'visa'}]},
+ o:'Décrire l’accouchement tel qu’il a eu lieu : voie, présentation, manœuvre, délivrance, état du nouveau-né, et l’hémorragie s’il y en a eu une. C’est la page que l’on relit pour comprendre un dossier.',b:[
+ {k:'fields',h:'A1 · Type et présentation',f:[
+  {l:'Type d’accouchement',t:'select',o:['Voie basse (naturel)','Accouchement artificiel']},
+  {l:'Présentation fœtale',t:'select',o:['Céphalique','Siège complet','Siège décomplété','Transverse','Front','Face']},
+  {l:'Épisiotomie',t:'select',o:['Oui','Non']},
+  {l:'Mode de dégagement',t:'select',o:['Occipito-pubien (OP)','Occipito-sacré (OS)','Mento-pubien','Sacro-pubien']},
+  {l:'Mode d’accouchement par voie basse',t:'select',o:['Spontané','Manœuvre de Bracht','Manœuvre de Mauriceau','Grande extraction du siège (GES)','Extraction instrumentale (EXT)']}],
+  hint:'Si l’accouchement est artificiel, compléter aussi la partie B.'},
 
+ {k:'fields',h:'A2 · Durées',f:[
+  {l:'Durée du travail',t:'text',ph:'8 h 30'},{l:'Durée de l’expulsion',t:'text',ph:'20 min'}]},
+
+ {k:'fields',h:'A3 · Nouveau-né',f:[
+  {l:'Poids de naissance (g)',t:'number'},{l:'Sexe',t:'select',o:['Masculin','Féminin']},
+  {l:'Apgar à 1 minute',t:'number'},{l:'Apgar à 5 minutes',t:'number'},{l:'Apgar à 10 minutes',t:'number'},
+  {l:'Réanimation néonatale',t:'select',o:['Non','Oui']}]},
+ {k:'note',h:'Détail de la réanimation et état à la naissance',rows:2},
+
+ {k:'fields',h:'B · Accouchement artificiel',f:[
+  {l:'Mode d’extraction',t:'select',o:['Forceps','Ventouse obstétricale','Césarienne']},
+  {l:'Indication de la césarienne',t:'select',o:['Césarienne itérative','Échec de l’épreuve du travail','Souffrance fœtale','Présentation dystocique','Autre']}]},
+ {k:'note',h:'Autre indication / précisions',rows:2},
+
+ {k:'fields',h:'C · Délivrance placentaire',f:[
+  {l:'Type de délivrance',t:'select',o:['Complète','Incomplète']},
+  {l:'Poids du placenta (g)',t:'number'},
+  {l:'Examen du placenta',t:'select',o:['Normal','Anomalie constatée']},
+  {l:'Mode de délivrance',t:'select',o:['Baudelocque','Duncan']}]},
+ {k:'note',h:'Description de l’anomalie placentaire',rows:2},
+
+ {k:'fields',h:'D · Hémorragie du post-partum',f:[
+  {l:'Hémorragie du post-partum',t:'select',o:['Non','Oui']},
+  {l:'Cause suspectée',t:'select',o:['Rétention de tissu placentaire (RTP)','Anomalie d’insertion placentaire','Trouble de la coagulation','Autre']}]},
+ {k:'checks',h:'Traitement administré',g:[
+  {l:'',o:['Sondage vésical','Ocytocine','Méthergin','Dicynone','Acide tranexamique','Transfusion','Autre']}]},
+ {k:'note',h:'Autre traitement / évolution',rows:2},
+
+ {k:'note',h:'Observations et points à revoir',rows:3},
+ {k:'visa'}]},
 {id:'06',t:'Post-partum immédiat et suites de couches',s:'Post-natal · Suites de couches',
  o:'Surveiller les deux heures qui suivent l’accouchement — le moment où surviennent la majorité des hémorragies — puis suivre l’involution et la reprise des fonctions jusqu’à la sortie.',b:[
  {k:'table',h:'01 · Surveillance des deux premières heures',n:6,first:'input',
@@ -2416,6 +2502,137 @@ function renderTaches(){
  $('#view').innerHTML=h;
 }
 
+
+/* ============================================================
+   ANALYSE DES BILANS
+   ============================================================ */
+const LAB=[
+ {id:'nfs',n:'01',t:'Bilan hématologique (NFS)',f:[
+  {k:'hb',l:'Hémoglobine',u:'g/dL',lo:11,hi:15},{k:'vgm',l:'VGM',u:'fL',lo:80,hi:100},
+  {k:'gb',l:'Leucocytes',u:'×10⁹/L',lo:6,hi:16},{k:'pnn',l:'Neutrophiles',u:'×10⁹/L',lo:3,hi:11},
+  {k:'plt',l:'Plaquettes',u:'×10⁹/L',lo:150,hi:400},{k:'ret',l:'Réticulocytes',u:'%',lo:0.5,hi:2.5}]},
+ {id:'martial',n:'02',t:'Bilan martial et vitaminique',f:[
+  {k:'fer',l:'Ferritine',u:'µg/L',lo:30,hi:150},{k:'fer2',l:'Fer sérique',u:'µmol/L',lo:10,hi:30},
+  {k:'b12',l:'Vitamine B12',u:'pg/mL',lo:200,hi:900},{k:'fol',l:'Folates',u:'ng/mL',lo:4,hi:20}]},
+ {id:'renal',n:'03',t:'Bilan rénal',f:[
+  {k:'crea',l:'Créatinine',u:'µmol/L',lo:45,hi:75},{k:'uree',l:'Urée',u:'mmol/L',lo:2.5,hi:5.5},
+  {k:'uric',l:'Acide urique',u:'µmol/L',lo:140,hi:330},{k:'prot',l:'Protéinurie 24 h',u:'g/24h',lo:0,hi:0.3}]},
+ {id:'hep',n:'04',t:'Bilan hépatique',f:[
+  {k:'asat',l:'ASAT',u:'UI/L',lo:0,hi:40},{k:'alat',l:'ALAT',u:'UI/L',lo:0,hi:40},
+  {k:'bili',l:'Bilirubine totale',u:'µmol/L',lo:0,hi:17},{k:'pal',l:'Phosphatases alcalines',u:'UI/L',lo:40,hi:150},
+  {k:'ggt',l:'GGT',u:'UI/L',lo:0,hi:30}]},
+ {id:'gly',n:'05',t:'Bilan glycémique',f:[
+  {k:'gaj',l:'Glycémie à jeun',u:'g/L',lo:0.70,hi:0.92},
+  {k:'g1h',l:'Post-charge 1 h',u:'g/L',lo:0,hi:1.80},
+  {k:'g2h',l:'Post-charge 2 h',u:'g/L',lo:0,hi:1.53},
+  {k:'hba1c',l:'HbA1c',u:'%',lo:0,hi:5.7}]},
+ {id:'lip',n:'06',t:'Bilan lipidique',f:[
+  {k:'ct',l:'Cholestérol total',u:'mmol/L',lo:0,hi:6.5},
+  {k:'ldl',l:'LDL',u:'mmol/L',lo:0,hi:4.0},
+  {k:'tg',l:'Triglycérides',u:'mmol/L',lo:0,hi:3.0}]},
+ {id:'urine',n:'07',t:'Bilan urinaire (ECBU)',f:[
+  {k:'leu',l:'Leucocytes',t:'s',o:['Absents','< 10⁴/mL','10⁴–10⁵/mL','> 10⁵/mL']},
+  {k:'nit',l:'Nitrites',t:'s',o:['Négatifs','Positifs']},
+  {k:'germ',l:'Germe isolé',t:'s',o:['Absence','E. coli','Proteus','Klebsiella','Autre']},
+  {k:'protb',l:'Protéinurie (bandelette)',t:'s',o:['Négative','Traces','+','++','+++']}]},
+ {id:'thy',n:'08',t:'Bilan thyroïdien',f:[
+  {k:'tsh',l:'TSH',u:'mUI/L',lo:0.1,hi:3.0},{k:'t4l',l:'T4 libre',u:'pmol/L',lo:9,hi:19}]},
+ {id:'coag',n:'09',t:'Bilan de coagulation',f:[
+  {k:'tp',l:'TP',u:'%',lo:70,hi:100},{k:'inr',l:'INR',lo:0.8,hi:1.2},
+  {k:'fib',l:'Fibrinogène',u:'g/L',lo:4,hi:6}]},
+ {id:'immuno',n:'10',t:'Bilan immuno-hématologique',f:[
+  {k:'grp',l:'Groupe sanguin',t:'s',o:['A','B','AB','O']},
+  {k:'rh',l:'Rhésus',t:'s',o:['Positif','Négatif']},
+  {k:'rai',l:'RAI',t:'s',o:['Négative','Positive']}]},
+ {id:'sero',n:'11',t:'Bilan infectieux et sérologique',f:[
+  {k:'toxo',l:'Toxoplasmose',t:'s',o:['Négative','Immunisée','À contrôler']},
+  {k:'rub',l:'Rubéole',t:'s',o:['Négative','Immunisée']},
+  {k:'syph',l:'Syphilis',t:'s',o:['Négative','Positive','Non faite']},
+  {k:'vih',l:'VIH',t:'s',o:['Négative','Positive','Non fait']},
+  {k:'vhb',l:'Hépatite B',t:'s',o:['Négative','Portage','Immunisée']},
+  {k:'vhc',l:'Hépatite C',t:'s',o:['Négative','Positive']}]}
+];
+
+function labNum(k){const v=D.data['lab.'+k];if(v===undefined||v==='')return null;const n=parseFloat(v);return isNaN(n)?null:n}
+function labSel(k){return D.data['lab.'+k]||''}
+
+function renderBilans(){
+ let h=band('','Analyse des bilans','Valeurs de grossesse, seuils d’alerte et conduite à tenir');
+ h+='<p class="obj">Saisissez ce que vous avez sous les yeux ; le carnet compare aux valeurs usuelles de la grossesse et signale ce qui doit être vérifié. Ce n’est pas un diagnostic : c’est une aide pour ne rien laisser passer.</p>';
+ h+='<div id="labout"></div>';
+ LAB.forEach(function(pan){
+  h+='<section class="sect"><h2><span class="num">'+pan.n+'</span><span style="flex:1">'+pan.t+'</span></h2><div class="fg">';
+  pan.f.forEach(function(f){
+   const key='lab.'+pan.id+'.'+f.k;
+   if(f.t==='s'){
+    h+='<div class="ff"><label>'+esc(f.l)+'</label><select data-k="'+key+'"><option value="">—</option>'+f.o.map(function(o){return '<option>'+esc(o)+'</option>'}).join('')+'</select></div>';
+   }else{
+    const ref=(f.lo!=null?f.lo+' – '+f.hi:'');
+    h+='<div class="ff"><label>'+esc(f.l)+(f.u?' ('+f.u+')':'')+'<span class="ref">'+ref+'</span></label><input type="number" step="0.01" data-k="'+key+'"></div>';
+   }
+  });
+  h+='</div></section>';
+ });
+ h+='<p class="hint">Seuils indicatifs pour la grossesse ; ils varient selon les laboratoires et le terme. Confronter au protocole du service.</p>';
+ h+='<div style="display:flex;gap:8px;margin-top:14px" class="noprint"><button class="btn" onclick="window.print()">Imprimer</button><button class="btn gh" data-clearlab="1">Effacer les valeurs</button></div>';
+ $('#view').innerHTML=h;
+ hydrate($('#view'));
+ interpretLab();
+}
+
+function interpretLab(){
+ const host=$('#labout'); if(!host)return;
+ const out=[];
+ const add=function(lv,t,d,c){out.push({lv:lv,t:t,d:d,c:c})};
+ const hb=labNum('nfs.hb'), plt=labNum('nfs.plt'), gb=labNum('nfs.gb'), vgm=labNum('nfs.vgm');
+ const fer=labNum('martial.fer'), b12=labNum('martial.b12');
+ const crea=labNum('renal.crea'), prot=labNum('renal.prot');
+ const asat=labNum('hep.asat'), alat=labNum('hep.alat'), bili=labNum('hep.bili');
+ const gaj=labNum('gly.gaj'), g2h=labNum('gly.g2h');
+ const tsh=labNum('thy.tsh'), fib=labNum('coag.fib');
+ const leu=labSel('urine.leu'), nit=labSel('urine.nit'), protb=labSel('urine.protb');
+
+ if(hb!==null&&hb<10.5)add(hb<9?'bad':'warn','Anémie','Hémoglobine '+hb+' g/dL. En dessous de 10,5 g/dL on parle d’anémie de la grossesse.','Fer, folates, recherche de saignement ; contrôle après 4 semaines.');
+ else if(hb!==null&&hb<11)add('warn','Anémie limite','Hémoglobine '+hb+' g/dL, juste sous le seuil usuel de 11 g/dL.','Vérifier le fer et l’alimentation ; recontrôler.');
+ if(fer!==null&&fer<30)add('warn','Carence martiale','Ferritine '+fer+' µg/L : réserves basses, fréquent en grossesse.','Supplémentation en fer et réévaluation.');
+ if(hb!==null&&vgm!==null&&vgm<80&&hb<11)add('warn','Anémie microcytaire','VGM '+vgm+' fL avec Hb basse : profil carence martiale ou thalassémie.','Fer, électrophorèse de l’hémoglobine si doute.');
+ if(plt!==null&&plt<150)add(plt<100?'bad':'warn','Thrombopénie','Plaquettes '+plt+' ×10⁹/L.','Contrôle sur tube citraté ; avis médical si < 100 ou si HTA associée.');
+ if(gb!==null&&gb>16)add('warn','Leucocytose','Leucocytes '+gb+' ×10⁹/L.','Chercher une infection : fièvre, ECBU, RCF, contexte.');
+ if(crea!==null&&crea>75)add(crea>90?'bad':'warn','Fonction rénale à surveiller','Créatinine '+crea+' µmol/L (usuel 45–75 en grossesse).','Créatinine de contrôle, protéinurie, tension artérielle.');
+ if(prot!==null&&prot>0.3)add('bad','Protéinurie significative','Protéinurie '+prot+' g/24 h.','À confronter à la TA : évoquer une pré-éclampsie et aviser.');
+ if((asat!==null&&asat>80)||(alat!==null&&alat>80))add('bad','Cytolyse hépatique','Transaminases élevées.','Bilan hépatique complet, plaquettes, bilirubine ; avis médical.');
+ if(plt!==null&&plt<100&&((asat!==null&&asat>80)||(alat!==null&&alat>80)))add('bad','Tableau à évoquer : HELLP','Thrombopénie avec cytolyse : à prendre au sérieux.','Avis obstétrical immédiat, hospitalisation.');
+ if(bili!==null&&bili>17)add('warn','Cholestase biologique','Bilirubine '+bili+' µmol/L.','Chercher un prurit ; acides biliaires si disponible.');
+ if(gaj!==null&&gaj>=0.92)add(gaj>=1.26?'bad':'warn','Glycémie à jeun élevée',gaj+' g/L (seuil 0,92).','Hyperglycémie provoquée, avis diabétologie, suivi rapproché.');
+ if(g2h!==null&&g2h>=1.53)add('warn','Intolérance au glucose','Post-charge 2 h : '+g2h+' g/L (seuil 1,53).','Diététique, autosurveillance, avis.');
+ if(tsh!==null&&tsh>3)add('warn','TSH élevée','TSH '+tsh+' mUI/L.','Contrôle avec T4 libre ; avis endocrinologie.');
+ if(tsh!==null&&tsh<0.1)add('warn','TSH basse','TSH '+tsh+' mUI/L.','T4 libre, avis ; éliminer une hyperthyroïdie.');
+ if(fib!==null&&fib<4)add('warn','Fibrinogène bas','Fibrinogène '+fib+' g/L (4–6 attendu en grossesse).','À retenir en cas d’hémorragie du post-partum.');
+ if(leu||nit){
+  if(nit==='Positifs'||leu==='> 10⁵/mL'||leu==='10⁴–10⁵/mL')add('bad','Infection urinaire probable','ECBU : '+[leu&&('leucocytes '+leu),nit&&('nitrites '+nit)].filter(Boolean).join(' · '),'Antibiogramme puis traitement ; ECBU de contrôle.');
+ }
+ if(protb==='++'||protb==='+++')add('bad','Protéinurie à la bandelette','Bandelette '+protb+'.','Quantifier sur 24 h ; mesurer la TA ; avis.');
+ else if(protb==='+'||protb==='Traces')add('info','Protéinurie faible','Bandelette '+protb+'.','Contrôle ; à interpréter avec la TA.');
+ if(labSel('immuno.rai')==='Positive')add('bad','Immunisation rhésus','RAI positive.','Suivi rapproché, avis obstétrical, anticorps identifiés.');
+ if(labSel('immuno.rh')==='Négatif')add('info','Rhésus négatif','Patiente Rh négatif.','Prévention anti-D selon le protocole.');
+ if(labSel('sero.toxo')==='Négative')add('info','Toxoplasmose non immunisée','Sérologie négative.','Prévention : cuisson, lavage, éviter le contact avec les litières ; sérologie mensuelle.');
+ if(labSel('sero.rub')==='Négative')add('info','Rubéole non immunisée','Sérologie négative.','Éviter le contage ; vaccination après l’accouchement.');
+ if(labSel('sero.syph')==='Positive')add('bad','Syphilis positive','Sérologie positive.','Traitement et suivi ; dépistage du partenaire.');
+ if(labSel('sero.vih')==='Positive')add('bad','VIH positif','Sérologie positive.','Prise en charge spécialisée, prévention de la transmission.');
+ if(labSel('sero.vhb')==='Portage')add('bad','Portage hépatite B','Antigène HBs positif.','Charge virale, avis, sérovaccination du nouveau-né.');
+
+ const order={bad:0,warn:1,info:2};
+ out.sort(function(a,b){return order[a.lv]-order[b.lv]});
+ if(!out.length){
+  host.innerHTML='<div class="labok">Aucune anomalie détectée sur les valeurs saisies. Continuer la surveillance habituelle.</div>';
+  return;
+ }
+ host.innerHTML='<div class="pcl" style="margin:6px 0 4px">'+out.length+' point(s) à vérifier</div><div class="labres">'+
+  out.map(function(o){
+   return '<div class="r '+o.lv+'"><div class="h"><span class="tag">'+(o.lv==='bad'?'À évaluer':o.lv==='warn'?'À surveiller':'Repère')+'</span>'+esc(o.t)+'</div><p>'+esc(o.d)+'</p><p class="c">→ '+esc(o.c)+'</p></div>';
+  }).join('')+'</div>';
+}
+
 /* ============================================================
    CALENDRIER PRÉNATAL · COMPÉTENCES · FEUILLE VIERGE
    ============================================================ */
@@ -2693,6 +2910,7 @@ function render(){
  else if(v==='comp')renderComp();
  else if(v==='sheet')renderSheet();
  else if(v==='perf')renderPerf();
+ else if(v==='bilans')renderBilans();
  else if(v==='sbar')renderSBAR();
  else if(v==='bilan')renderBilan();
  else if(v==='all')renderAll();
@@ -2715,7 +2933,7 @@ function nav(){
  });
 }
 function crumb(){
- const names={home:'Couverture & sommaire',risques:'Situations à risque',tri:'Carte de tri',annexes:'Annexes',notes:'Notes libres',memo:'Mémo clinique',chrono:'Chronomètre des contractions',journal:'Journal & actes',revision:'Révision',all:'Carnet complet',triage:'Assistant de tri',rcf:'Lecture du RCF',parto:'Partogramme',perf:'Calcul de perfusion',sbar:'Rapport de garde',bilan:'Bilan de stage',ag:'Âge gestationnel & DPA',cal:'Calendrier prénatal',comp:'Compétences du stage',taches:'Tâches',sheet:'Feuille de surveillance'};
+ const names={home:'Couverture & sommaire',risques:'Situations à risque',tri:'Carte de tri',annexes:'Annexes',notes:'Notes libres',memo:'Mémo clinique',chrono:'Chronomètre des contractions',journal:'Journal & actes',revision:'Révision',all:'Carnet complet',triage:'Assistant de tri',rcf:'Lecture du RCF',parto:'Partogramme',perf:'Calcul de perfusion',bilans:'Analyse des bilans',sbar:'Rapport de garde',bilan:'Bilan de stage',ag:'Âge gestationnel & DPA',cal:'Calendrier prénatal',comp:'Compétences du stage',taches:'Tâches',sheet:'Feuille de surveillance'};
  let out='<button class="cr2" data-go="home" title="Revenir à la couverture">Carnet de stage</button>';
  const _ag=agCompute();
  if(_ag&&D.dates&&D.dates.saved)out+='<span class="agchip" style="margin-left:10px"><b>'+_ag.sa+' SA + '+_ag.j+' j</b> · DPA '+fmtD(_ag.dpa)+'</span>';
@@ -2910,6 +3128,7 @@ function onEdit(e){
  const c=el.getAttribute&&el.getAttribute('data-calc');
  if(c==='si')calcSI();else if(c==='term')calcTerm();else if(c==='bmi')calcBMI();
  if(el.id&&el.id.indexOf('rcf-')===0)calcRCF();
+ if(k&&k.indexOf('lab.')===0&&route.v==='bilans')interpretLab();
  if(el.id&&el.id.indexOf('pf-')===0)calcPerf();
  const agk=el.getAttribute&&el.getAttribute('data-ag');
  if(agk){D.dates=D.dates||{};D.dates[agk]=el.value;persist();}
@@ -2946,6 +3165,7 @@ document.addEventListener('click',e=>{
  const dtk=e.target.closest('[data-deltask]');if(dtk){const i3=+dtk.getAttribute('data-deltask');const back=D.tasks.splice(i3,1)[0];persist();renderTaches();toast('Tâche supprimée','Annuler',function(){D.tasks.splice(i3,0,back);persist();renderTaches()});return}
  const ct=e.target.closest('[data-cleartasks]');if(ct){const bak=D.tasks.slice();D.tasks=D.tasks.filter(function(t){return !t.done});persist();renderTaches();toast('Tâches faites retirées','Annuler',function(){D.tasks=bak;persist();renderTaches()});return}
  const ta2=e.target.closest('#tk-add');if(ta2){addTask();return}
+ const clr=e.target.closest('[data-clearlab]');if(clr){Object.keys(D.data).forEach(function(k3){if(k3.indexOf('lab.')===0)delete D.data[k3]});persist();renderBilans();toast('Valeurs effacées');return}
  const cl=e.target.closest('[data-cal]');if(cl){const k=cl.getAttribute('data-cal');if(cl.checked)D.cal[k]=1;else delete D.cal[k];persist();renderCal();return}
  const cg=e.target.closest('[data-comp]');if(cg){const p2=cg.getAttribute('data-comp').split(':');D.comp[p2[0]]=parseInt(p2[1],10);persist();renderComp();return}
  const am=e.target.closest('[data-agmode]');if(am){D.dates.mode=am.getAttribute('data-agmode');persist();renderAG();return}
