@@ -444,6 +444,13 @@ table.gt td{transition:background .12s}
 .labres .r p{margin:0;font-size:12.8px;line-height:1.5;color:var(--text)}
 .labres .r .c{font-size:12px;color:var(--muted)}
 .labok{padding:12px 14px;border-radius:14px;background:#eef7f0;border:1px solid #cfe3d4;color:#3d6b4a;font-size:13px}
+/* ---------- médicaments ---------- */
+.medbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 18px}
+.medbar input{flex:1;min-width:220px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:inherit;background:var(--surface)}
+.medtag{font-size:9px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:700;border:1px solid var(--border);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.medname{font-weight:700}
+.medrow.hide{display:none}
+.medempty{padding:14px;color:var(--muted);font-size:13px}
 @media print{
   @page{size:A4;margin:13mm 12mm 19mm}
   .side,.top,.toast,.kb,.done-row,.noprint{display:none!important}
@@ -490,6 +497,7 @@ table.gt td{transition:background .12s}
     <button class="nv" data-go="cal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18M8 16h3M14 16h3"/></svg>Calendrier prénatal</button>
     <button class="nv" data-go="sheet"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg>Feuille de surveillance</button>
     <button class="nv" data-go="ag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>AG &amp; DPA</button>
+    <button class="nv" data-go="meds"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/></svg>Médicaments</button>
     <button class="nv" data-go="bilans"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6v6l4 8a3 3 0 0 1-3 4H8a3 3 0 0 1-3-4l4-8V3z"/><path d="M7 15h10"/></svg>Analyse des bilans</button>
     <button class="nv" data-go="perf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v4l-1 2v10a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V9L8 7z"/><path d="M10 13h4"/></svg>Calcul de perfusion</button>
     <button class="nv" data-go="parto"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4M4 20h16"/><path d="M7 16c3 0 4-4 7-4s3-4 6-4"/></svg>Partogramme</button>
@@ -1197,7 +1205,7 @@ const ABR=[['SA','Semaines d’aménorrhée'],['DDR','Date des dernières règle
 const VALEURS_M=[['Tension artérielle','< 140 / 90 mmHg'],['HTA sévère','≥ 160 / 110 mmHg'],['Pouls','60-100 / min'],['Température','< 38 °C'],['Fréquence respiratoire','12-20 / min'],['Hémoglobine','11-15 g/dL (variable)'],['Plaquettes','150 000-400 000 / mm³'],['Protéinurie','Absente à la bandelette'],['Perte sanguine à l’accouchement','Environ 500 mL (voie basse)']];
 const VALEURS_N=[['Poids de naissance','2 500-4 000 g'],['Taille','46-54 cm'],['Périmètre crânien','33-37 cm'],['Température','36,5-37,5 °C'],['Fréquence cardiaque','110-160 / min'],['Fréquence respiratoire','40-60 / min'],['Premières urines','Dans les 24 heures'],['Premier méconium','Dans les 48 heures']];
 const CAL=[['1re consultation','Dès le début de la grossesse : confirmation, datation, examen, bilan initial.'],['2e consultation','Avant 15 SA : déclaration, certificat, échographie du 1er trimestre.'],['4e au 8e mois','Une consultation par mois : poids, TA, HU, BCF, présentation, bandelette urinaire.'],['Échographies','11-13 SA + 6 j · 20-24 SA · 30-35 SA.'],['6e mois','HGPO si facteurs de risque ; prévention de l’allo-immunisation RhD.'],['8e mois','Vitamine D 100 000 UI ; consultation pré-anesthésique.'],['9e mois','Pronostic obstétrical, lieu de naissance, prélèvement pour le streptocoque B.'],['Post-partum','Visite dans les 8 semaines : examen, frottis si besoin, contraception, EPDS.']];
-const MEDS=[['Ocytocine','Déclenchement, renforcement, délivrance dirigée','5 à 10 UI en IVD lente, puis 5 à 10 UI/h — ne pas dépasser 40 UI','CU, RCF, hypercinésie ; jamais en bolus rapide'],['Sulfate de magnésium','Pré-éclampsie sévère, éclampsie, neuroprotection','4 g sur 20 min, puis 1 à 2 g/h sur 24 h','ROT, diurèse, FR, conscience ; gluconate de calcium'],['Bêtaméthasone','Maturation pulmonaire avant 34 SA','12 mg × 2 à 24 h d’intervalle','Glycémie chez la diabétique ; pas de 2e cure systématique'],['Acide tranexamique','Hémorragie du post-partum','1 g IV, 2e dose si saignement persistant','Administrer tôt, noter l’heure'],['Amoxicilline','RPM, MAP, antibioprophylaxie per-partum','1 g × 3/j per os ; 1 g/8 h IV en per-partum','Allergie ; adapter à l’antibiogramme'],['Clindamycine + gentamicine','Endométrite du post-partum','900 mg/8 h + 3 mg/kg/j','Fonction rénale, audiogramme si prolongé'],['Fibrinogène / calcium','HPP avec coagulopathie','Fibrinogène 3 g (cible > 2 g/L) ; calcium 1 g','Contrôle biologique répété'],['Immunoglobulines anti-D','Femme rhésus négatif','300 µg selon la situation','Vérifier le rhésus du nouveau-né et le test de Kleihauer'],['Fer','Anémie','80 à 160 mg/j per os ; fer IV si échec ou sévère','À jeun avec vitamine C ; selles noires normales']];
+const MEDLIST=[['Ocytocine','Déclenchement, renforcement, délivrance dirigée','5 à 10 UI en IVD lente, puis 5 à 10 UI/h — ne pas dépasser 40 UI','CU, RCF, hypercinésie ; jamais en bolus rapide'],['Sulfate de magnésium','Pré-éclampsie sévère, éclampsie, neuroprotection','4 g sur 20 min, puis 1 à 2 g/h sur 24 h','ROT, diurèse, FR, conscience ; gluconate de calcium'],['Bêtaméthasone','Maturation pulmonaire avant 34 SA','12 mg × 2 à 24 h d’intervalle','Glycémie chez la diabétique ; pas de 2e cure systématique'],['Acide tranexamique','Hémorragie du post-partum','1 g IV, 2e dose si saignement persistant','Administrer tôt, noter l’heure'],['Amoxicilline','RPM, MAP, antibioprophylaxie per-partum','1 g × 3/j per os ; 1 g/8 h IV en per-partum','Allergie ; adapter à l’antibiogramme'],['Clindamycine + gentamicine','Endométrite du post-partum','900 mg/8 h + 3 mg/kg/j','Fonction rénale, audiogramme si prolongé'],['Fibrinogène / calcium','HPP avec coagulopathie','Fibrinogène 3 g (cible > 2 g/L) ; calcium 1 g','Contrôle biologique répété'],['Immunoglobulines anti-D','Femme rhésus négatif','300 µg selon la situation','Vérifier le rhésus du nouveau-né et le test de Kleihauer'],['Fer','Anémie','80 à 160 mg/j per os ; fer IV si échec ou sévère','À jeun avec vitamine C ; selles noires normales']];
 const BILANS=[
  {l:'01 · Premier trimestre — jusqu’à 15 SA',rows:[['Confirmer la grossesse et la dater','Interrogatoire, examen ; échographie de datation par la LCC entre 11 et 14 SA'],['Bilan initial','Groupe, rhésus, RAI · NFS-plaquettes · glycémie à jeun · ECBU'],['Sérologies','Toxoplasmose, rubéole, syphilis, hépatite B, VIH ; selon contexte : CMV, hépatite C'],['Frottis cervico-utérin','S’il date de plus de trois ans'],['Déclaration de grossesse','Certificat, ouverture des droits, orientation vers la maternité'],['Conseils et supplémentation','Acide folique 0,4 mg/j jusqu’à 12 SA · arrêt tabac et alcool · alimentation'],['Prévention ciblée','Aspirine 100-160 mg avant 16 SA si haut risque de pré-éclampsie']]},
  {l:'02 · Deuxième trimestre — 16 à 28 SA',rows:[['Consultation mensuelle','Poids, TA, HU, BCF, bandelette urinaire à chaque fois'],['Échographie morphologique','20 à 24 SA : biométrie, morphologie, placenta, liquide'],['Dépistage du diabète gestationnel','HGPO au 6e mois si facteurs de risque'],['Prévention de l’allo-immunisation','Rhésus négatif : protocole du service (injection à 28 SA selon les équipes)'],['Vaccinations','Mise à jour du calendrier ; vaccination antitétanique selon le statut']]},
@@ -1797,7 +1805,7 @@ function renderMemo(){
 
  h+='<section class="sect"><h2><span class="num">05</span><span style="flex:1">Médicaments essentiels de la salle de naissance</span></h2>';
  h+='<div class="tw"><table class="gt"><thead><tr><th>Médicament</th><th>Situation</th><th>Repère de dose</th><th>Surveillance / précaution</th></tr></thead><tbody>';
- MEDS.forEach(m=>{h+='<tr>'+m.map((c,i)=>'<td class="rl"'+(i===0?' style="font-weight:600"':'')+'>'+esc(c)+'</td>').join('')+'</tr>'});
+ MEDLIST.forEach(m=>{h+='<tr>'+m.map((c,i)=>'<td class="rl"'+(i===0?' style="font-weight:600"':'')+'>'+esc(c)+'</td>').join('')+'</tr>'});
  h+='</tbody></table></div><p class="hint" style="margin-top:8px">Ce n’est pas une ordonnance : la dose se vérifie sur la prescription et le protocole affiché, à chaque fois.</p>';
  h+='<div class="callout" style="margin-top:12px"><span class="l">Avant d’administrer, je vérifie</span><div>Les cinq bons — bonne patiente, bon médicament, bonne dose, bonne voie, bon moment · l’allergie notée et le poids pour les doses au kg · la compatibilité avec la perfusion en cours · ce que je vais surveiller après, avec le seuil d’alerte · ce que j’annonce à la patiente · ce que je trace immédiatement : heure, dose, voie, effet.</div></div></section>';
 
@@ -2713,6 +2721,74 @@ function interpretLab(){
   (hta?('TA : '+(sys||'?')+'/'+(dia||'?')+' mmHg\n'):'')+'\n'+out.map(function(o){return '['+o.lv.toUpperCase()+'] '+o.t+' — '+o.d+'\n  → '+o.c}).join('\n');
 }
 
+
+/* ============================================================
+   MÉDICAMENTS
+   ============================================================ */
+const MEDS=[
+ {id:'hta',n:'01',t:'HTA et pré-éclampsie',ref:'p. 50–53',rows:[
+  {d:'Alphaméthyldopa',b:'Aldomet',p:'cp 250 mg — 2 × 250 mg/j · maximum 3 000 mg/j',go:['risque','R2']},
+  {d:'Labétalol',b:'Trandate',p:'cp 200 mg — 2 × 200 mg/j · maximum 800 mg/j',go:['risque','R2']},
+  {d:'Nicardipine',b:'Loxen',p:'cp 20 mg — 3 × 20 mg/j (max 90 mg) · gélule LP 50 mg — 2/j',go:['risque','R2']},
+  {d:'Labétalol IV',b:'Trandate injectable',p:'bolus 20, puis 40, puis 80, puis 80 mg (≥ 2 min chacun), puis 0,5–1 mg/kg/h',go:['risque','R2']},
+  {d:'Nicardipine IV',b:'Loxen injectable',p:'bolus 0,5 mg × 3, puis 0,5–4 mg/h',go:['risque','R2']},
+  {d:'Urapidil',b:'Eupressyl',p:'bolus 6,25–12,5 mg × 3, puis 10–60 mg/h',go:['risque','R2']},
+  {d:'Sulfate de magnésium',b:'MgSO₄',p:'charge 4 g en 20 min, puis 1–2 g/h pendant 24 h · surveiller réflexes, respiration, conscience, diurèse · antidote : gluconate de calcium',go:['risque','R2']},
+  {d:'Bétaméthasone',b:'Célestène',p:'12 mg IM × 2 à 24 h d’intervalle (maturation pulmonaire, avant 34 SA)'},
+  {d:'Aspirine',b:'Kardégic',p:'150 mg/j de 11–14 SA + 6 j jusqu’à 35 SA (facteurs de risque élevés)'}]},
+
+ {id:'ind',n:'02',t:'Déclenchement du travail',ref:'p. 173–175',rows:[
+  {d:'Ocytocine',b:'Syntocinon',p:'5 UI dans 250 mL G5 % · début 2,5 mUI/min = 1,5 mL/h ≈ 5 gouttes/min · paliers de 20 min · plafond 20 mUI/min (jamais > 32)',go:['fiche','04']},
+  {d:'Misoprostol (PGE1)',b:'Cytotec',p:'25 µg toutes les 2 h ou 50 µg toutes les 4 h · maximum 200 µg/24 h · attendre 4 h avant l’ocytocine',go:['fiche','04']},
+  {d:'Dinoprostone (PGE2)',b:'Propess / gel',p:'gel ou dispositif vaginal, laissé 12–24 h (dose non précisée dans le protocole)',go:['fiche','04']},
+  {d:'Ballonnet / Foley',b:'—',p:'retiré après 12–24 h',go:['fiche','04']}]},
+
+ {id:'hpp',n:'03',t:'Hémorragie du post-partum',ref:'p. 213–215',rows:[
+  {d:'Ocytocine',b:'Syntocinon',p:'10 UI IM ou 5 UI IV lente',go:['risque','R12']},
+  {d:'Ergométrine',b:'Méthergin',p:'0,2 mg IM — contre-indiquée en cas d’HTA',go:['risque','R12']},
+  {d:'Misoprostol',b:'Cytotec',p:'3 comprimés × 200 µg per os',go:['risque','R12']},
+  {d:'Acide tranexamique',b:'Exacyl',p:'1 g dans 100 mL SSI en 10 min + 2ᵉ dose si le saignement persiste',go:['risque','R12']},
+  {d:'Fibrinogène',b:'—',p:'3 g (2 ampoules) pour maintenir > 2 g/L',go:['risque','R12']},
+  {d:'Calcium',b:'—',p:'1 g (transfusion massive)',go:['risque','R12']},
+  {d:'Éphédrine',b:'—',p:'bolus 6 mg, renouvelable',go:['risque','R12']}]},
+
+ {id:'atb',n:'04',t:'Antibiotiques',ref:'p. 103–104, 341',rows:[
+  {d:'Céfazoline',b:'—',p:'2 g IV 30 min avant la chirurgie ; allergie : gentamicine 7 mg/kg + métronidazole 1 g en dose unique ; obésité BMI > 35 : dose doublée'},
+  {d:'Ampicilline',b:'—',p:'2 g IV puis 1 g toutes les 4 h (prophylaxie per-partum)'},
+  {d:'Céfazoline (alternative)',b:'—',p:'2 g puis 1 g toutes les 8 h'},
+  {d:'Vancomycine',b:'—',p:'1 g toutes les 12 h'},
+  {d:'Érythromycine',b:'—',p:'900 mg IV'},
+  {d:'Amoxicilline + Gentamicine',b:'—',p:'100 mg/kg/j d’amoxicilline en 3 doses + 5 mg/kg/j de gentamicine (listériose), puis amoxicilline orale 4 semaines'}]},
+
+ {id:'syph',n:'05',t:'Syphilis',ref:'p. 106',rows:[
+  {d:'Benzathine pénicilline',b:'Extencilline',p:'2,4 MU en dose unique (syphilis primaire)'},
+  {d:'Benzathine pénicilline',b:'Extencilline',p:'2,4 MU par semaine × 3 semaines (secondaire)'},
+  {d:'Pénicilline G',b:'—',p:'18–24 MU/j × 14 jours (neurosyphilis)'},
+  {d:'Érythromycine',b:'—',p:'2 g/j × 20 jours (allergie)'}]},
+
+ {id:'div',n:'06',t:'Autres',ref:'p. 25, 32, 48',rows:[
+  {d:'Acide folique',b:'—',p:'0,4 mg/j dès avant la conception jusqu’à 12 SA'},
+  {d:'Vitamine D',b:'Uvedose',p:'100 000 UI, une ampoule au troisième trimestre'},
+  {d:'Gammaglobulines anti-D',b:'Rhophylac',p:'300 µg si la mère est Rh négatif'}]}
+];
+
+function renderMeds(){
+ let h=band('','Médicaments','Posologies du protocole national, par situation');
+ h+='<p class="obj">Les doses telles qu’elles figurent dans le protocole, avec la page source. Un repère pour vérifier une prescription — jamais un substitut à la prescription écrite ni au protocole du service.</p>';
+ h+='<div class="medbar noprint"><input id="medq" placeholder="Chercher un médicament, une classe, une dose…"><button class="btn gh" data-copymed="1">Copier</button><button class="btn" onclick="window.print()">Imprimer</button></div>';
+ MEDS.forEach(function(g){
+  h+='<section class="sect"><h2><span class="num">'+g.n+'</span><span style="flex:1">'+esc(g.t)+'</span><span class="hint" style="margin:0;text-transform:none;letter-spacing:0">'+esc(g.ref)+'</span></h2>';
+  h+='<div class="tw"><table class="gt"><thead><tr><th>Médicament</th><th>Posologie</th><th style="width:52px"></th></tr></thead><tbody>';
+  g.rows.forEach(function(r){
+   const txt=(r.d+' '+(r.b||'')+' '+r.p).toLowerCase();
+   h+='<tr class="medrow" data-s="'+esc(txt)+'"><td class="rl"><span class="medname">'+esc(r.d)+'</span>'+(r.b&&r.b!=='—'?'<span class="medtag">'+esc(r.b)+'</span>':'')+'</td><td style="padding:8px 10px;font-size:12.8px;line-height:1.5">'+esc(r.p)+'</td><td style="text-align:right;padding:6px">'+(r.go?'<button class="btn sm gh" data-go="'+r.go[0]+'" data-id="'+r.go[1]+'" title="Ouvrir">↗</button>':'')+'</td></tr>';
+  });
+  h+='</tbody></table></div></section>';
+ });
+ h+='<p class="hint">Source : Protocole et procédures de prise en charge de la grossesse, de l’accouchement et de la période post-natale — Ministère de la Santé.</p>';
+ $('#view').innerHTML=h;
+}
+
 /* ============================================================
    CALENDRIER PRÉNATAL · COMPÉTENCES · FEUILLE VIERGE
    ============================================================ */
@@ -2991,6 +3067,7 @@ function render(){
  else if(v==='sheet')renderSheet();
  else if(v==='perf')renderPerf();
  else if(v==='bilans')renderBilans();
+ else if(v==='meds')renderMeds();
  else if(v==='sbar')renderSBAR();
  else if(v==='bilan')renderBilan();
  else if(v==='all')renderAll();
@@ -3013,7 +3090,7 @@ function nav(){
  });
 }
 function crumb(){
- const names={home:'Couverture & sommaire',risques:'Situations à risque',tri:'Carte de tri',annexes:'Annexes',notes:'Notes libres',memo:'Mémo clinique',chrono:'Chronomètre des contractions',journal:'Journal & actes',revision:'Révision',all:'Carnet complet',triage:'Assistant de tri',rcf:'Lecture du RCF',parto:'Partogramme',perf:'Calcul de perfusion',bilans:'Analyse des bilans',sbar:'Rapport de garde',bilan:'Bilan de stage',ag:'Âge gestationnel & DPA',cal:'Calendrier prénatal',comp:'Compétences du stage',taches:'Tâches',sheet:'Feuille de surveillance'};
+ const names={home:'Couverture & sommaire',risques:'Situations à risque',tri:'Carte de tri',annexes:'Annexes',notes:'Notes libres',memo:'Mémo clinique',chrono:'Chronomètre des contractions',journal:'Journal & actes',revision:'Révision',all:'Carnet complet',triage:'Assistant de tri',rcf:'Lecture du RCF',parto:'Partogramme',perf:'Calcul de perfusion',bilans:'Analyse des bilans',meds:'Médicaments',sbar:'Rapport de garde',bilan:'Bilan de stage',ag:'Âge gestationnel & DPA',cal:'Calendrier prénatal',comp:'Compétences du stage',taches:'Tâches',sheet:'Feuille de surveillance'};
  let out='<button class="cr2" data-go="home" title="Revenir à la couverture">Carnet de stage</button>';
  const _ag=agCompute();
  if(_ag&&D.dates&&D.dates.saved)out+='<span class="agchip" style="margin-left:10px"><b>'+_ag.sa+' SA + '+_ag.j+' j</b> · DPA '+fmtD(_ag.dpa)+'</span>';
@@ -3193,6 +3270,7 @@ function kbFilter(q){
    ============================================================ */
 function onEdit(e){
  const el=e.target;
+ if(el.id==='medq'){const q=el.value.toLowerCase().trim();document.querySelectorAll('.medrow').forEach(function(tr){tr.classList.toggle('hide',q&&tr.getAttribute('data-s').indexOf(q)<0)});return}
  if(el.id==='tk-in'&&e.key==='Enter'){addTask();return}
  if(el.id==='abf'){abFilter(el.value);return}
  const k=el.getAttribute&&el.getAttribute('data-k');
@@ -3324,7 +3402,7 @@ function init(){
  const hh=(location.hash||'').replace('#','');
  if(hh.indexOf('f/')===0)route={v:'fiche',id:hh.slice(2)};
  else if(hh.indexOf('r/')===0)route={v:'risque',id:hh.slice(2)};
- else if(['risques','tri','annexes','notes','memo','chrono','journal','revision','comp','cal','ag','perf','sbar','bilan','sheet','triage','rcf','parto','all','taches'].indexOf(hh)>=0)route={v:hh,id:null};
+ else if(['risques','tri','annexes','notes','memo','chrono','journal','revision','comp','cal','ag','perf','sbar','bilan','sheet','triage','rcf','parto','all','taches','meds'].indexOf(hh)>=0)route={v:hh,id:null};
  render();
  $('#theme').onclick=function(){
   const dark=D.ui.theme?D.ui.theme==='dark':prefersDark();
