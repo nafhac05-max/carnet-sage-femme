@@ -450,8 +450,15 @@ table.gt td{transition:background .12s}
 .medtag{font-size:9px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:700;border:1px solid var(--border);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .medname{font-weight:700}
 .medrow.hide{display:none}
+.medlist{border-top:1px solid var(--border);margin-top:2px}
+.medrow{padding:11px 2px;border-bottom:1px solid var(--border)}
+.medhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px}
+.medbrand{font-size:11px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:6px;padding:2px 8px;line-height:1.4}
+.meddose{margin-top:4px;font-size:13px;line-height:1.6;color:var(--text)}
+.medbrand.none{display:none}
 .medempty{padding:14px;color:var(--muted);font-size:13px}
 @media print{
+  .medrow{break-inside:avoid}
   @page{size:A4;margin:13mm 12mm 19mm}
   .side,.top,.toast,.kb,.done-row,.noprint{display:none!important}
   .app{display:block}
@@ -2887,12 +2894,15 @@ function renderMeds(){
  h+='<div class="medbar noprint"><input id="medq" placeholder="Chercher un médicament, une classe, une dose…"><button class="btn gh" data-copymed="1">Copier</button><button class="btn" onclick="window.print()">Imprimer</button></div>';
  MEDS.forEach(function(g){
   h+='<section class="sect"><h2><span class="num">'+g.n+'</span><span style="flex:1">'+esc(g.t)+'</span></h2>';
-  h+='<div class="tw"><table class="gt"><thead><tr><th>Médicament</th><th>Noms commerciaux</th><th>Posologie</th></tr></thead><tbody>';
+  h+='<div class="medlist">';
   g.rows.forEach(function(r){
    const txt=(r.d+' '+(r.b||'')+' '+r.p).toLowerCase();
-   h+='<tr class="medrow" data-s="'+esc(txt)+'"><td class="rl"><span class="medname">'+esc(r.d)+'</span></td><td style="padding:8px 10px;font-size:12.2px;color:var(--muted)">'+(r.b&&r.b!=='—'?esc(r.b):'—')+'</td><td style="padding:8px 10px;font-size:12.8px;line-height:1.5">'+esc(r.p)+'</td></tr>';
+   h+='<div class="medrow" data-s="'+esc(txt)+'">'
+    +'<div class="medhead"><span class="medname">'+esc(r.d)+'</span>'
+    +(r.b&&r.b!=='—'?'<span class="medbrand">'+esc(r.b)+'</span>':'')
+    +'</div><div class="meddose">'+esc(r.p)+'</div></div>';
   });
-  h+='</tbody></table></div></section>';
+  h+='</div></section>';
  });
  $('#view').innerHTML=h;
 }
