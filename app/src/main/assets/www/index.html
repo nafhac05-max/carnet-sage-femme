@@ -2742,6 +2742,7 @@ const MEDS=[
   {d:'Urapidil',b:'Eupressyl',p:'bolus 6,25–12,5 mg × 3, puis 10–60 mg/h',go:['risque','R2']},
   {d:'Sulfate de magnésium',b:'MgSO₄',p:'charge 4 g en 20 min, puis 1–2 g/h pendant 24 h · surveiller réflexes, respiration, conscience, diurèse · antidote : gluconate de calcium',go:['risque','R2']},
   {d:'Bétaméthasone',b:'Célestène',p:'12 mg IM × 2 à 24 h d’intervalle (maturation pulmonaire, avant 34 SA)'},
+  {d:'Dexaméthasone',b:'—',p:'6 mg × 4 à 12 h d’intervalle (alternative à la bétaméthasone pour la maturation pulmonaire)'},
   {d:'Aspirine',b:'Kardégic',p:'150 mg/j de 11–14 SA + 6 j jusqu’à 35 SA (facteurs de risque élevés)'}]},
 
  {id:'ind',n:'02',t:'Déclenchement du travail',ref:'p. 173–175',rows:[
@@ -2774,7 +2775,8 @@ const MEDS=[
   {d:'Céfazoline',b:'Cefacet cp 1 g',p:'suites post-opératoires (césarienne, kystectomie) — 1 cp ×2/j'},
   {d:'Gentamicine',b:'Gentamycine inj 80 mg',p:'infection post-partum, plaie infectée, hématome du périnée — 1 injection IM/j (ou ×2/j selon la gravité)'},
   {d:'Métronidazole',b:'Flagyl gel · cp 500 mg',p:'anaérobies — 1 ×2–3/j sans dépasser 5 jours · en flash : 4 cp en une prise'},
-  {d:'Érythromycine',b:'Érythromycine cp 500 mg',p:'allergie à la pénicilline — 1 cp ×3/j'}]},
+  {d:'Érythromycine',b:'Érythromycine cp 500 mg',p:'allergie à la pénicilline — 1 cp ×3/j'},
+  {d:'Clindamycine',b:'—',p:'allergie à la pénicilline (prophylaxie per-partum) — 600 mg × 3/j pendant 5 jours'}]},
 
  {id:'syph',n:'05',t:'Syphilis',ref:'p. 106',rows:[
   {d:'Benzathine pénicilline',b:'Extencilline',p:'2,4 MU en dose unique (syphilis primaire)'},
@@ -2851,7 +2853,9 @@ const MEDS=[
 
  {id:'toco',n:'12',t:'Tocolytiques',rows:[
   {d:'Nicardipine',b:'Loxen gel',p:'menace d’accouchement prématuré — effet tocolytique, posologie selon le protocole du service'},
-  {d:'Salbutamol (bêta-mimétique)',b:'Salbutamol cp 1 g',p:'MAP sévère — 1 cp ×2/j'}]},
+  {d:'Salbutamol (bêta-mimétique)',b:'Salbutamol cp 1 g',p:'MAP sévère — 1 cp ×2/j'},
+  {d:'Nifédipine LP 20 mg',b:'Loxen LP',p:'1 cp, à répéter une fois après 30 minutes (2 cp en 30 min) · entretien : 1 cp toutes les 8 h · attendre 2 h pour juger de l’efficacité · RCF dans les 30 minutes suivant chaque prise'},
+  {d:'Atosiban',b:'Tractocile',p:'bolus IV de 6,75 mg (1 flacon de 0,9 ml) puis perfusion à 24 ml/h pendant 3 h · dose totale ne dépassant jamais 330 mg (8 flacons)'}]},
 
  {id:'anti',n:'13',t:'Antiémétiques, vitamines et réhydratation',rows:[
   {d:'Métopimazine',b:'Vogalene suppo · lyoc',p:'vomissements gravidiques — 1 suppo ×3/j ou 1 lyoc ×2/j'},
@@ -2885,7 +2889,19 @@ const MEDS=[
   {d:'Lovenox',b:'—',p:'thrombopénie induite par l’héparine · troubles de l’hémostase · hémorragie intracérébrale · insuffisance rénale sévère · AVC ischémique aigu étendu · endocardite infectieuse'},
   {d:'Dicynon',b:'—',p:'maladie cœliaque (présence de gluten)'},
   {d:'Parlodel',b:'—',p:'toxémie gravidique · HTA du post-partum · insuffisance coronaire · troubles psychiques sévères · artériopathie périphérique · association aux neuroleptiques antiémétiques'},
-  {d:'Lutenyl',b:'—',p:'accidents thromboemboliques artériels et veineux · altérations graves de la fonction hépatique'}]}
+  {d:'Lutenyl',b:'—',p:'accidents thromboemboliques artériels et veineux · altérations graves de la fonction hépatique'}]},
+
+ {id:'mtx',n:'18',t:'Méthotrexate — grossesse extra-utérine',rows:[
+  {d:'Bilan préthérapeutique',b:'—',p:'hCG sérique · progestérone · hémoglobine · plaquettes · groupe sanguin avec rhésus'},
+  {d:'Méthotrexate (MTX)',b:'Méthotrexate',p:'1 mg/kg en injection IM, en une seule fois (J0)'},
+  {d:'Contrôle à J7',b:'—',p:'consultation et dosage sérique de l’hCG'},
+  {d:'Si l’hCG baisse de plus de 15 % entre J0 et J7',b:'—',p:'dosage hebdomadaire de l’hCG jusqu’à ce que le taux soit < 20 mUI/ml'},
+  {d:'Si l’hCG à J7 > J0 ou baisse de moins de 15 %',b:'—',p:'deuxième injection de MTX 1 mg/kg IM ; bilan (NFS, plaquettes, créatinine, SGOT, SGPT, GGT) refait 7 jours après'}]},
+
+ {id:'insul',n:'19',t:'Diabète et insuline',rows:[
+  {d:'Analogue rapide d’insuline',b:'—',p:'3 injections par jour, associées à un analogue lent le soir — doses adaptées au terme et à l’équilibre glycémique, en lien avec le diabétologue'},
+  {d:'Autosurveillance glycémique',b:'—',p:'au moins 6 fois par jour'},
+  {d:'Relais des antidiabétiques oraux',b:'—',p:'en cas de grossesse survenue sous antidiabétiques oraux : relais par insuline'}]}
 ];
 
 function renderMeds(){
