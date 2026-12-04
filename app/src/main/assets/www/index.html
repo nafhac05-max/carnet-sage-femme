@@ -2758,7 +2758,16 @@ const MEDS=[
   {d:'Céfazoline (alternative)',b:'—',p:'2 g puis 1 g toutes les 8 h'},
   {d:'Vancomycine',b:'—',p:'1 g toutes les 12 h'},
   {d:'Érythromycine',b:'—',p:'900 mg IV'},
-  {d:'Amoxicilline + Gentamicine',b:'Clamoxyl',p:'100 mg/kg/j d’amoxicilline en 3 doses + 5 mg/kg/j de gentamicine (listériose), puis amoxicilline orale 4 semaines'}]},
+  {d:'Amoxicilline + Gentamicine',b:'Clamoxyl',p:'100 mg/kg/j d’amoxicilline en 3 doses + 5 mg/kg/j de gentamicine (listériose), puis amoxicilline orale 4 semaines'},
+  {d:'Amoxicilline',b:'Clamoxyl cp 1 g · gel 500 mg',p:'avortement en cours, plaie ou épisiotomie infectée, suites de couches — 1 g IVD/6 h en urgence, puis relais 1 cp ×3/j pendant 14 j (ou 2 gel ×2/j)'},
+  {d:'Céfotaxime (C3G)',b:'Cedrox cp 1 g',p:'plaie infectée de césarienne — 1 cp ×2/j'},
+  {d:'Céfixime (C3G)',b:'Oroken cp 200 mg',p:'alternative au métronidazole, plaie infectée — 1 cp ×2/j'},
+  {d:'Ceftriaxone (C3G)',b:'Omnisef gel 300 mg',p:'plaie opératoire infectée — 1 gel ×3/j'},
+  {d:'Oxacilline',b:'Bristopen inj 1 g · gel 500 mg',p:'plaie opératoire infectée — 1 injection IM/j (boîte de 7) · 2 gel ×2/j'},
+  {d:'Céfazoline',b:'Cefacet cp 1 g',p:'suites post-opératoires (césarienne, kystectomie) — 1 cp ×2/j'},
+  {d:'Gentamicine',b:'Gentamycine inj 80 mg',p:'infection post-partum, plaie infectée, hématome du périnée — 1 injection IM/j (ou ×2/j selon la gravité)'},
+  {d:'Métronidazole',b:'Flagyl gel · cp 500 mg',p:'anaérobies — 1 ×2–3/j sans dépasser 5 jours · en flash : 4 cp en une prise'},
+  {d:'Érythromycine',b:'Érythromycine cp 500 mg',p:'allergie à la pénicilline — 1 cp ×3/j'}]},
 
  {id:'syph',n:'05',t:'Syphilis',ref:'p. 106',rows:[
   {d:'Benzathine pénicilline',b:'Extencilline',p:'2,4 MU en dose unique (syphilis primaire)'},
@@ -2779,7 +2788,16 @@ const MEDS=[
   {d:'Povidone iodée',b:'Povidex',p:'ovule ou solution vaginale'},
   {d:'Éconazole',b:'Gyno-pévaryl · Ecovar · Gynovasol',p:'ovule LP 150 mg (J1-J3-J6) ou 1 ovule le soir'},
   {d:'Imidazolés',b:'Gynodermox · Sertazole',p:'1 ovule par semaine (forme LP)'},
-  {d:'Nystatine',b:'Mycoten 1 · Mycoten 3 · Mycotén III · Mycostatine · Lifenystin',p:'Mycoten 1 : 1 comprimé vaginal · Mycoten 3 : 3 comprimés · Mycoten III : crème vaginale'}]},
+  {d:'Nystatine',b:'Mycoten 1 · Mycoten 3 · Mycotén III · Mycostatine · Lifenystin',p:'Mycoten 1 : 1 comprimé vaginal · Mycoten 3 : 3 comprimés · Mycoten III : crème vaginale'},
+  {d:'Fluconazole',b:'Fluconazole gélule 150 mg',p:'candidose génitale — 1 gélule/j'},
+  {d:'Fenticonazole',b:'Dermofix crème 2 % · ovule',p:'candidose génitale — 1 application/j · 1 ovule le soir, à renouveler 7 j après'},
+  {d:'Kétoconazole / Éconazole',b:'Kétoderme · Pévaryl lotion ou crème',p:'candidose génitale, infection vaginale — 1 application/j'},
+  {d:'Terbinafine',b:'Lamisil pommade 1 %',p:'infection vaginale, leucorrhée — 1 application/j'},
+  {d:'Sulfamides + ?',b:'Sufluran cp',p:'leucorrhée sans prurit ni douleur — 3 cp en une prise, à refaire 2 semaines après'},
+  {d:'—',b:'Melagyre crème',p:'leucorrhée — 1 application/j'},
+  {d:'—',b:'Lactacyd lotion',p:'toilette intime (candidose, cervicite) — pluriquotidienne'},
+  {d:'Povidone iodée',b:'Bétadine ovule',p:'infection de la plaie d’épisiotomie — 1 ovule le soir'},
+  {d:'—',b:'Saforelle lotion',p:'déchirure post-coïtale — 1 application/j'}]},
 
  {id:'contra',n:'08',t:'Contraception',rows:[
   {d:'Éthinylestradiol + Lévonorgestrel',b:'Minidril · Microgynon · Logynon · Trinordiol · Adipal',p:'0,03/0,15 mg — oestroprogestative, 2ᵉ génération'},
@@ -2822,7 +2840,45 @@ const MEDS=[
   {d:'Benzalkonium (spermicide)',b:'Pharmatex',p:'ovule ou crème vaginale, contraceptif local'},
   {d:'Compléments de grossesse',b:'Gestarelle · Gynéfam · Pregna+ · Vitonic · B1-B6 · Solyn',p:'1 comprimé par jour au milieu du déjeuner, pendant toute la grossesse'},
   {d:'Fer et oligo-éléments (lactation)',b:'Phylak',p:'1 gel × 3/j, aide à réguler la lactation'},
-  {d:'Toilette intime',b:'Saforelle · Mélagène · Hydralin · Intima',p:'solution, gel, crème ou savon'}]}
+  {d:'Toilette intime',b:'Saforelle · Mélagène · Hydralin · Intima',p:'solution, gel, crème ou savon'}]},
+
+ {id:'toco',n:'12',t:'Tocolytiques',rows:[
+  {d:'Nicardipine',b:'Loxen gel',p:'menace d’accouchement prématuré — effet tocolytique, posologie selon le protocole du service'},
+  {d:'Salbutamol (bêta-mimétique)',b:'Salbutamol cp 1 g',p:'MAP sévère — 1 cp ×2/j'}]},
+
+ {id:'anti',n:'13',t:'Antiémétiques, vitamines et réhydratation',rows:[
+  {d:'Métopimazine',b:'Vogalene suppo · lyoc',p:'vomissements gravidiques — 1 suppo ×3/j ou 1 lyoc ×2/j'},
+  {d:'Métoclopramide',b:'Primperan inj',p:'vomissements incoercibles (hospitalisation) — 3 ampoules en perfusion'},
+  {d:'Vitamines B1-B6',b:'B1-B6 cp',p:'vomissements incoercibles — 1 cp ×3/j'},
+  {d:'Réhydratation',b:'SSI 0,9 % · SG 5 %',p:'alternance de 1 000 mL de chaque ; dans chaque 500 mL : 2 g NaCl · 1 g KCl · 0,5 g Ca · 0,5 g Mg'},
+  {d:'Bilan des vomissements',b:'—',p:'FT3, FT4, TSH · ionogramme · urée-créatinine · ECG · groupage-Rh · NFS'}]},
+
+ {id:'hemo',n:'14',t:'Hémostatiques et anticoagulants',rows:[
+  {d:'Étamsylate',b:'Dicynon inj · cp',p:'hémorragie, plaie d’épisiotomie qui saigne — 1 injection IM/j · 2 cp ×2/j ou 1 cp ×3/j'},
+  {d:'Chymotrypsine',b:'Chymotrypsine poudre',p:'hématome du périnée — 1 application ×3/j'},
+  {d:'Énoxaparine',b:'Lovenox inj',p:'prévention thromboembolique post-opératoire, suites de couches — 1 injection SC/j (0,4 mL ou 3 500 UI)'},
+  {d:'HBPM (alternative)',b:'Inohep · Fraxiparine',p:'post-partum — 1 injection SC/j (2 500–3 500 UI ou 0,3 mL)'}]},
+
+ {id:'antalg',n:'15',t:'Antalgiques, AINS et antispasmodiques',rows:[
+  {d:'Phloroglucinol',b:'Spasfon lyoc 80 mg',p:'MAP sévère, douleurs pelviennes, kyste ovarien — 1 lyoc ×3/j'},
+  {d:'Acide niflumique',b:'Nifluril suppo 700 mg',p:'douleurs pelviennes, kyste ovarien — 1 suppo/j le soir'},
+  {d:'Kétoprofène',b:'Profenid suppo',p:'suites post-opératoires — 1 suppo le soir'},
+  {d:'Ibuprofène',b:'Ibuprofène cp 200 mg',p:'hématome du périnée — 1 cp ×2/j'}]},
+
+ {id:'gastro',n:'16',t:'Protecteurs gastriques et laxatifs',rows:[
+  {d:'Oméprazole',b:'Lomac gel 20 mg',p:'pansement gastrique si antécédent de gastropathie — 1 gel le matin à jeun'},
+  {d:'Lactulose',b:'Duphalac sachet',p:'reprise du transit au 1er jour post-op — 1 sachet ×2/j'},
+  {d:'Normacol',b:'Normacol lavement',p:'reprise du transit en cas d’échec à J3 — 1 application/j'},
+  {d:'Permanganate de potassium',b:'—',p:'hématome du périnée, bains locaux — 1 comprimé dans 10 L d’eau, ×2/j'}]},
+
+ {id:'ci',n:'17',t:'Principales contre-indications',rows:[
+  {d:'Utrogestan',b:'—',p:'altérations graves de la fonction hépatique'},
+  {d:'Méthergin',b:'—',p:'état infectieux sévère · grossesse et travail · pré-éclampsie ou éclampsie · HTA sévère · hémorragie après interruption médicale'},
+  {d:'Syntocinon',b:'—',p:'dystocies · distension excessive de l’utérus · hypertonie ou souffrance fœtale quand l’accouchement n’est pas imminent · troubles cardiovasculaires et toxémie sévère · risque d’embolie amniotique · placenta prævia'},
+  {d:'Lovenox',b:'—',p:'thrombopénie induite par l’héparine · troubles de l’hémostase · hémorragie intracérébrale · insuffisance rénale sévère · AVC ischémique aigu étendu · endocardite infectieuse'},
+  {d:'Dicynon',b:'—',p:'maladie cœliaque (présence de gluten)'},
+  {d:'Parlodel',b:'—',p:'toxémie gravidique · HTA du post-partum · insuffisance coronaire · troubles psychiques sévères · artériopathie périphérique · association aux neuroleptiques antiémétiques'},
+  {d:'Lutenyl',b:'—',p:'accidents thromboemboliques artériels et veineux · altérations graves de la fonction hépatique'}]}
 ];
 
 function renderMeds(){
